@@ -18,11 +18,11 @@
       --text-main: #2b2320;
       --text-sub: #766760;
       --text-light: #a39289;
-      --accent: #ff5e7e;
-      --accent-hover: #ee4567;
-      --accent-soft: #ffe8ee;
-      --secondary: #7b6bf2;
-      --secondary-soft: #efecff;
+      --accent: #1769aa;
+      --accent-hover: #12598f;
+      --accent-soft: #e5f3ff;
+      --secondary: #2d70a6;
+      --secondary-soft: #e8f3fb;
       --success: #22a06b;
       --success-soft: #e3fcef;
       --warning: #d97706;
@@ -584,7 +584,7 @@
     .option-card.selected {
       border-color: var(--accent);
       background: var(--accent-soft);
-      box-shadow: 0 6px 16px rgba(255, 94, 126, 0.16);
+      box-shadow: 0 6px 16px rgba(23, 105, 170, 0.16);
     }
 
     .option-card-title {
@@ -1289,7 +1289,29 @@
       }
     }
   </style>
-</head>
+<style>
+    .btn-primary {
+      background: linear-gradient(135deg, #1769aa 0%, #1e75b5 100%);
+      box-shadow: 0 8px 20px rgba(23, 105, 170, 0.24);
+    }
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 10px 24px rgba(23, 105, 170, 0.32);
+    }
+    .btn-secondary {
+      background: linear-gradient(135deg, #2d70a6 0%, #397fb5 100%);
+      box-shadow: 0 8px 18px rgba(45, 112, 166, 0.22);
+    }
+    .btn-soft {
+      background: #eaf5fd;
+      border: 1px solid #cfe4f4;
+    }
+    .btn-soft:hover:not(:disabled) {
+      background: #dceffc;
+    }
+    .btn-outline {
+      border-color: #bdd8ec;
+    }
+</style></head>
 <body>
   <!-- Hiệu ứng flash trắng toàn màn hình khi chụp -->
   <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
