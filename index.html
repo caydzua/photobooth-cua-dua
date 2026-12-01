@@ -1,0 +1,3835 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Photobooth của Dừa — Chụp Ảnh Lấy Liền</title>
+  <style>
+    /* =========================================================================
+       1. BIẾN CSS & THIẾT LẬP CƠ BẢN (PHONG CÁCH PASTEL STUDIO HIỆN ĐẠI)
+       ========================================================================= */
+    :root {
+      --bg-app: #fff9f5;
+      --bg-card: #ffffff;
+      --bg-soft: #fff2eb;
+      --bg-muted: #f7efe9;
+      --border-soft: #ecdcd2;
+      --border-strong: #dec6b8;
+      --text-main: #2b2320;
+      --text-sub: #766760;
+      --text-light: #a39289;
+      --accent: #ff5e7e;
+      --accent-hover: #ee4567;
+      --accent-soft: #ffe8ee;
+      --secondary: #7b6bf2;
+      --secondary-soft: #efecff;
+      --success: #22a06b;
+      --success-soft: #e3fcef;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --shadow-sm: 0 4px 12px rgba(72, 42, 30, 0.05);
+      --shadow-md: 0 12px 32px rgba(72, 42, 30, 0.08);
+      --shadow-lg: 0 20px 48px rgba(72, 42, 30, 0.12);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+      --font-ui: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-ui);
+      color: var(--text-main);
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 198, 214, 0.38) 0%, transparent 38%),
+        radial-gradient(circle at 88% 15%, rgba(203, 195, 255, 0.35) 0%, transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(255, 226, 186, 0.35) 0%, transparent 45%);
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1.45;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       2. BỐ CỤC CHUNG & HEADER / STEPPER
+       ========================================================================= */
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .app-header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff6b8b 0%, #ff9a8b 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px rgba(255, 94, 126, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Thanh 3 bước */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-soft);
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-soft);
+    }
+
+    .step-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .step-btn .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--border-soft);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .step-btn.active {
+      background: var(--bg-card);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-btn.active .step-num {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .step-btn.done .step-num {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================================
+       3. THÀNH PHẦN NÚT & FORM DÙNG CHUNG
+       ========================================================================= */
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px 20px;
+      min-height: 46px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff5e7e 0%, #ff7b6b 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(255, 94, 126, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 10px 24px rgba(255, 94, 126, 0.36);
+      filter: brightness(1.03);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(123, 107, 242, 0.24);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+
+    .btn-soft {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: #ffe8db;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 7px 13px;
+      font-size: 0.84rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-soft .kbd, .btn-outline .kbd {
+      background: var(--bg-muted);
+      border-color: var(--border-soft);
+      color: var(--text-sub);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-soft);
+      background: #fffdfb;
+      color: var(--text-main);
+      font-size: 0.93rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .text-input:focus, .select-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Toggle Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg-soft);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+    }
+
+    .switch-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background: #d8c6bc;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+      transition: transform 0.2s;
+    }
+
+    .switch input:checked + .switch-slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(20px);
+    }
+
+    /* =========================================================================
+       4. BƯỚC 1: CÀI ĐẶT (LAYOUT + XEM TRƯỚC TRỰC TIẾP)
+       ========================================================================= */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .preview-sticky {
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .setup-preview-stage {
+      background: linear-gradient(145deg, #f8eee7 0%, #f1e4dc 100%);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px dashed var(--border-strong);
+    }
+
+    /* Khung WYSIWYG giả lập bố cục trực tiếp ở Bước 1 */
+    .wysiwyg-frame-box {
+      position: relative;
+      border-radius: 10px;
+      box-shadow: 0 14px 34px rgba(45, 25, 20, 0.16);
+      overflow: hidden;
+      transition: background-color 0.25s ease;
+      max-width: 100%;
+    }
+
+    .wysiwyg-slots {
+      position: relative;
+      z-index: 1;
+      display: grid;
+    }
+
+    .wysiwyg-slot {
+      position: relative;
+      overflow: hidden;
+      background: #e6d8cf;
+      border-radius: 6px;
+      aspect-ratio: 4 / 3;
+      display: grid;
+      place-items: center;
+    }
+
+    .wysiwyg-slot.strip-ratio {
+      aspect-ratio: 3 / 2;
+    }
+
+    .wysiwyg-slot video,
+    .wysiwyg-slot img.slot-sample {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .wysiwyg-slot-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: linear-gradient(135deg, rgba(255,255,255,0.6), rgba(255,235,230,0.7));
+    }
+
+    .wysiwyg-deco-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .wysiwyg-custom-png {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .wysiwyg-footer {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      padding-top: 8px;
+      line-height: 1.25;
+    }
+
+    .wysiwyg-caption-text {
+      font-weight: 700;
+      font-size: 0.92rem;
+      word-break: break-word;
+    }
+
+    .wysiwyg-date-text {
+      font-size: 0.7rem;
+      opacity: 0.78;
+      margin-top: 2px;
+    }
+
+    /* Tabs cài đặt */
+    .settings-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-pill {
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-soft);
+      color: var(--text-sub);
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .tab-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Chọn Layout */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 12px;
+    }
+
+    .option-card {
+      border: 2px solid var(--border-soft);
+      background: #fffdfb;
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .option-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .option-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 6px 16px rgba(255, 94, 126, 0.16);
+    }
+
+    .option-card-title {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .option-card-meta {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.75);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Chọn Khung */
+    .frame-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .frame-thumb {
+      width: 68px;
+      height: 52px;
+      border-radius: 8px;
+      background: #fff6f0;
+      border: 1px solid var(--border-soft);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    /* Bảng màu & Bộ lọc */
+    .color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .color-swatch {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 1.5px var(--border-strong);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .color-swatch.selected {
+      box-shadow: 0 0 0 3px var(--accent);
+      transform: scale(1.08);
+    }
+
+    .color-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 6px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-soft);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .color-picker-wrap input[type="color"] {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 9px;
+    }
+
+    .filter-pill {
+      border: 1.5px solid var(--border-soft);
+      background: #fffdfb;
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+
+    .filter-pill.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .filter-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+
+    .slider-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .slider-box {
+      background: var(--bg-soft);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Chip thời gian */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip-btn {
+      min-width: 54px;
+      min-height: 40px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-soft);
+      background: #fffdfb;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip-btn.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       5. BƯỚC 2: CHỤP ẢNH (CAMERA WYSIWYG + ĐẾM NGƯỢC + TIẾN ĐỘ)
+       ========================================================================= */
+    .capture-grid {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .camera-stage-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .camera-stage-card.is-fullscreen {
+      background: #1a1514;
+      border-radius: 0;
+      padding: 18px;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .camera-viewport-wrap {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #231d1b;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      min-height: 360px;
+      overflow: hidden;
+    }
+
+    /* Khung ảnh bọc camera trực tiếp (What You See Is What You Get) */
+    .camera-wysiwyg-mat {
+      position: relative;
+      padding: 18px 18px 26px;
+      border-radius: 14px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+      transition: background-color 0.25s ease;
+      max-width: 100%;
+      width: min(100%, 660px);
+    }
+
+    .camera-video-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #120f0e;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .camera-video-box.strip-ratio {
+      aspect-ratio: 3 / 2;
+    }
+
+    #cameraVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+
+    .mirror-active {
+      transform: scaleX(-1);
+    }
+
+    /* Lớp nhiễu Film Grain live preview */
+    .live-grain-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      mix-blend-mode: overlay;
+      background-image: radial-gradient(rgba(255,255,255,0.35) 1px, transparent 0),
+                        radial-gradient(rgba(0,0,0,0.35) 1px, transparent 0);
+      background-size: 4px 4px;
+      background-position: 0 0, 2px 2px;
+      z-index: 2;
+    }
+
+    .live-grain-overlay.active {
+      opacity: 0.42;
+    }
+
+    .live-tint-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .camera-deco-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .camera-custom-png {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .camera-caption-bar {
+      text-align: center;
+      margin-top: 10px;
+      position: relative;
+      z-index: 6;
+    }
+
+    /* Overlay Đếm ngược & Flash */
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(20, 12, 12, 0.28);
+      backdrop-filter: blur(2px);
+      pointer-events: none;
+    }
+
+    .countdown-number {
+      font-size: clamp(4.5rem, 13vw, 8.5rem);
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), 0 0 28px rgba(255, 94, 126, 0.7);
+      animation: popCount 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      line-height: 1;
+    }
+
+    .countdown-sub {
+      margin-top: 10px;
+      background: rgba(0, 0, 0, 0.58);
+      color: #ffffff;
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    @keyframes popCount {
+      0% { transform: scale(1.6); opacity: 0; }
+      35% { transform: scale(0.96); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .flash-overlay.firing {
+      animation: cameraFlash 0.42s ease-out;
+    }
+
+    @keyframes cameraFlash {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+
+    /* Lỗi Camera */
+    .camera-error-box {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      background: rgba(28, 22, 20, 0.94);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 12px;
+    }
+
+    .camera-error-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: rgba(255, 94, 126, 0.18);
+      color: #ff859d;
+      display: grid;
+      place-items: center;
+      font-size: 1.7rem;
+    }
+
+    .camera-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .camera-tools-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Bảng tiến độ các tấm đã chụp */
+    .slots-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--secondary-soft);
+      color: var(--secondary);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .captured-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .captured-slot-card {
+      position: relative;
+      border-radius: var(--radius-sm);
+      border: 2px dashed var(--border-strong);
+      background: var(--bg-soft);
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .captured-slot-card.filled {
+      border-style: solid;
+      border-color: var(--success);
+    }
+
+    .captured-slot-card.active-target {
+      border-style: solid;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .captured-slot-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slot-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(30, 24, 22, 0.72);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+    }
+
+    .slot-retake-btn {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      border: none;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text-main);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .slot-retake-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       6. BƯỚC 3: KẾT QUẢ & XUẤT ẢNH
+       ========================================================================= */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .result-canvas-wrap {
+      background: linear-gradient(145deg, #f6ebe3 0%, #ede0d7 100%);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 420px;
+      gap: 12px;
+    }
+
+    .result-preview-img {
+      max-width: 100%;
+      max-height: 74vh;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: var(--shadow-lg);
+      display: block;
+    }
+
+    .result-meta-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .result-actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Huy hiệu đang quay video trước khi chụp */
+    .rec-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 11;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(20, 12, 12, 0.72);
+      color: #ffffff;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      backdrop-filter: blur(4px);
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff3b5c;
+      box-shadow: 0 0 8px #ff3b5c;
+      animation: recPulse 0.9s infinite ease-in-out;
+    }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .slot-video-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(123, 107, 242, 0.9);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+    }
+
+    .result-mode-tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: var(--bg-soft);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-soft);
+    }
+
+    .result-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .result-mode-btn.active {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .clip-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .clip-preview-player {
+      width: 100%;
+      border-radius: var(--radius-sm);
+      background: #14100f;
+      margin-top: 10px;
+      max-height: 220px;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2b2320;
+      color: #ffffff;
+      padding: 11px 20px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow-lg);
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================================
+       7. RESPONSIVE (ĐIỆN THOẠI & MÁY TÍNH BẢNG)
+       ========================================================================= */
+    @media (max-width: 980px) {
+      .setup-grid,
+      .capture-grid,
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-sticky {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 10px 10px 30px;
+        gap: 12px;
+      }
+
+      .app-header {
+        padding: 12px 14px;
+      }
+
+      .stepper {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .step-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 8px 6px;
+        font-size: 0.8rem;
+      }
+
+      .settings-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .slider-group {
+        grid-template-columns: 1fr;
+      }
+
+      .camera-viewport-wrap {
+        padding: 10px;
+        min-height: 260px;
+      }
+
+      .camera-wysiwyg-mat {
+        padding: 12px 12px 18px;
+      }
+
+      .camera-controls-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .camera-tools-group {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hiệu ứng flash trắng toàn màn hình khi chụp -->
+  <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
+  <!-- Thông báo nổi -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- HEADER & THANH CHUYỂN 3 BƯỚC -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Photobooth của Dừa</h1>
+          <p class="brand-sub">
+            <span class="privacy-badge">🔒 100% xử lý tại trình duyệt</span>
+            <span>Không gửi ảnh ra ngoài</span>
+          </p>
+        </div>
+      </div>
+
+      <nav class="stepper" aria-label="Quy trình chụp ảnh">
+        <button type="button" class="step-btn active" data-step="1">
+          <span class="step-num">1</span> Cài đặt
+        </button>
+        <button type="button" class="step-btn" data-step="2">
+          <span class="step-num">2</span> Chụp
+        </button>
+        <button type="button" class="step-btn" data-step="3" id="step3NavBtn" disabled>
+          <span class="step-num">3</span> Kết quả
+        </button>
+      </nav>
+    </header>
+
+    <!-- =======================================================================
+         BƯỚC 1: CÀI ĐẶT (BỐ CỤC, KHUNG, MÀU SẮC, THỜI GIAN)
+         ======================================================================= -->
+    <main id="step1View" class="setup-grid">
+      <!-- Cột trái: Xem trước trực tiếp WYSIWYG -->
+      <section class="card preview-sticky">
+        <div class="section-title">
+          <span>✨ Xem trước trực tiếp</span>
+          <button type="button" id="setupCamToggleBtn" class="btn btn-soft btn-sm">📷 Bật camera thử</button>
+        </div>
+
+        <div class="setup-preview-stage">
+          <div id="setupPreviewBox" class="wysiwyg-frame-box">
+            <div id="setupPreviewSlots" class="wysiwyg-slots"></div>
+            <canvas id="setupDecoCanvas" class="wysiwyg-deco-canvas"></canvas>
+            <img id="setupCustomPng" class="wysiwyg-custom-png hidden" alt="Khung PNG tùy chỉnh" />
+            <div id="setupPreviewFooter" class="wysiwyg-footer">
+              <div id="setupCaptionPreview" class="wysiwyg-caption-text"></div>
+              <div id="setupDatePreview" class="wysiwyg-date-text"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="goToCaptureBtn" class="btn btn-primary" style="width: 100%; font-size: 1.04rem;">
+          📸 Sang bước chụp ảnh <span class="kbd">Space</span>
+        </button>
+      </section>
+
+      <!-- Cột phải: Bảng tùy chỉnh -->
+      <section class="card">
+        <div class="settings-tabs" role="tablist">
+          <button type="button" class="tab-pill active" data-tab="layout"><span>🖼️</span>Bố cục</button>
+          <button type="button" class="tab-pill" data-tab="frame"><span>🎀</span>Khung & Chữ</button>
+          <button type="button" class="tab-pill" data-tab="color"><span>🎨</span>Màu & Bộ lọc</button>
+          <button type="button" class="tab-pill" data-tab="timing"><span>⏱️</span>Thời gian</button>
+        </div>
+
+        <!-- TAB 1: BỐ CỤC -->
+        <div id="tab-layout" class="tab-panel">
+          <h2 class="section-title">Chọn kiểu bố cục ảnh</h2>
+          <div id="layoutGrid" class="layout-grid"></div>
+        </div>
+
+        <!-- TAB 2: KHUNG & CHỮ -->
+        <div id="tab-frame" class="tab-panel hidden">
+          <h2 class="section-title">Chọn khung trang trí</h2>
+          <div id="frameGrid" class="frame-grid"></div>
+
+          <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 18px 0;" />
+
+          <h2 class="section-title">Chú thích & Ngày giờ</h2>
+          <div style="display: grid; gap: 12px;">
+            <div>
+              <label class="field-label" for="captionInput">Dòng chữ dưới ảnh (tùy chọn)</label>
+              <input id="captionInput" type="text" maxlength="48" class="text-input" placeholder="Ví dụ: Kỷ niệm xinh xắn ♡" />
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div>
+                <label class="field-label" for="fontSelect">Kiểu chữ (Font)</label>
+                <select id="fontSelect" class="select-input">
+                  <option value="sans">Hiện đại (Sans-serif)</option>
+                  <option value="rounded">Dễ thương bo tròn</option>
+                  <option value="serif">Cổ điển (Serif)</option>
+                  <option value="mono">Máy đánh chữ (Mono)</option>
+                  <option value="cursive">Viết tay (Handwriting)</option>
+                </select>
+              </div>
+              <div style="display: flex; align-items: flex-end;">
+                <div class="switch-row" style="width: 100%;">
+                  <span class="switch-label">Hiện ngày giờ</span>
+                  <label class="switch">
+                    <input id="showDateToggle" type="checkbox" checked />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 18px 0;" />
+
+          <h2 class="section-title">Khung PNG trong suốt riêng</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+            <label class="btn btn-outline btn-sm" style="cursor: pointer;">
+              📁 Tải lên khung PNG
+              <input id="customFrameInput" type="file" accept="image/png,image/*" class="hidden" />
+            </label>
+            <button type="button" id="clearCustomFrameBtn" class="btn btn-danger-soft btn-sm hidden">✕ Xóa khung PNG</button>
+            <select id="customFrameModeSelect" class="select-input hidden" style="width: auto; min-height: 36px; padding: 4px 10px; font-size: 0.84rem;">
+              <option value="full">Phủ toàn bộ dải ảnh</option>
+              <option value="slot">Phủ lên từng ô ảnh</option>
+            </select>
+          </div>
+          <p id="customFrameStatus" style="margin: 8px 0 0; font-size: 0.8rem; color: var(--text-sub);">
+            Hỗ trợ file PNG có nền trong suốt để ghép đè lên khung ảnh.
+          </p>
+        </div>
+
+        <!-- TAB 3: MÀU SẮC & BỘ LỌC -->
+        <div id="tab-color" class="tab-panel hidden">
+          <h2 class="section-title">Màu nền khung / dải ảnh</h2>
+          <div id="colorPalette" class="color-palette"></div>
+
+          <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 18px 0;" />
+
+          <h2 class="section-title">Bộ lọc màu ảnh</h2>
+          <div id="filterGrid" class="filter-grid"></div>
+
+          <div class="slider-group">
+            <div class="slider-box">
+              <div class="slider-head">
+                <span>☀️ Độ sáng</span>
+                <span id="brightnessVal">100%</span>
+              </div>
+              <input id="brightnessSlider" type="range" min="60" max="150" value="100" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-head">
+                <span>🌗 Độ tương phản</span>
+                <span id="contrastSliderVal">100%</span>
+              </div>
+              <input id="contrastSlider" type="range" min="60" max="150" value="100" />
+            </div>
+          </div>
+          <div style="margin-top: 10px; text-align: right;">
+            <button type="button" id="resetToneBtn" class="btn btn-soft btn-sm">↺ Đặt lại sáng/tương phản</button>
+          </div>
+        </div>
+
+        <!-- TAB 4: THỜI GIAN & CAMERA -->
+        <div id="tab-timing" class="tab-panel hidden">
+          <h2 class="section-title">Thời gian đếm ngược mỗi tấm</h2>
+          <div class="chip-row" id="countdownChips">
+            <button type="button" class="chip-btn" data-sec="3">3 giây</button>
+            <button type="button" class="chip-btn" data-sec="5">5 giây</button>
+            <button type="button" class="chip-btn" data-sec="10">10 giây</button>
+            <div style="display: inline-flex; align-items: center; gap: 6px; margin-left: 4px;">
+              <label for="customCountdownInput" style="font-size: 0.84rem; font-weight: 700; color: var(--text-sub);">Tùy chỉnh:</label>
+              <input id="customCountdownInput" type="number" min="1" max="30" value="3" class="text-input" style="width: 76px; min-height: 38px; text-align: center;" />
+              <span style="font-size: 0.84rem; color: var(--text-sub);">giây (1–30s)</span>
+            </div>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 18px 0;" />
+
+          <h2 class="section-title">Khoảng nghỉ giữa các tấm liên tiếp</h2>
+          <div class="chip-row" id="intervalChips">
+            <button type="button" class="chip-btn" data-sec="1">1s</button>
+            <button type="button" class="chip-btn" data-sec="2">2s</button>
+            <button type="button" class="chip-btn" data-sec="3">3s</button>
+            <button type="button" class="chip-btn" data-sec="4">4s</button>
+            <button type="button" class="chip-btn" data-sec="5">5s</button>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 18px 0;" />
+
+          <div style="display: grid; gap: 10px;">
+            <div class="switch-row">
+              <span class="switch-label">🎬 Quay video trước khi chụp từng tấm (Live Motion)</span>
+              <label class="switch">
+                <input id="recordPreShotToggle" type="checkbox" checked />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <div id="recordDurationRow" style="padding: 10px 12px; background: var(--bg-soft); border-radius: var(--radius-sm); border: 1px solid var(--border-soft);">
+              <div class="field-label" style="margin-bottom: 8px;">Thời lượng quay trước mỗi tấm:</div>
+              <div class="chip-row" id="recordDurationChips">
+                <button type="button" class="chip-btn" data-recsec="2">2s cuối</button>
+                <button type="button" class="chip-btn" data-recsec="3">3s cuối</button>
+                <button type="button" class="chip-btn" data-recsec="5">5s cuối</button>
+                <button type="button" class="chip-btn" data-recsec="0">Cả lúc đếm ngược</button>
+              </div>
+            </div>
+
+            <div class="switch-row">
+              <span class="switch-label">🪞 Chế độ gương (lật ngang camera)</span>
+              <label class="switch">
+                <input id="mirrorToggleSetup" type="checkbox" checked />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+            <div class="switch-row">
+              <span class="switch-label">🔊 Âm thanh đếm ngược & tiếng "tách"</span>
+              <label class="switch">
+                <input id="soundToggleSetup" type="checkbox" checked />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =======================================================================
+         BƯỚC 2: CHỤP ẢNH (PRE-CAPTURE WYSIWYG + CHỤP LIÊN TIẾP + CHỤP LẠI)
+         ======================================================================= -->
+    <section id="step2View" class="capture-grid hidden">
+      <div id="cameraStageCard" class="card camera-stage-card">
+        <div class="camera-viewport-wrap">
+          <!-- Khung bọc camera thể hiện đúng màu nền + khung + filter đã chọn -->
+          <div id="cameraMat" class="camera-wysiwyg-mat">
+            <div id="cameraVideoBox" class="camera-video-box">
+              <video id="cameraVideo" autoplay playsinline muted></video>
+              <div id="liveTintOverlay" class="live-tint-overlay"></div>
+              <div id="liveGrainOverlay" class="live-grain-overlay"></div>
+              <canvas id="cameraDecoOverlay" class="camera-deco-overlay"></canvas>
+              <img id="cameraCustomPng" class="camera-custom-png hidden" alt="Khung PNG" />
+
+              <!-- Đếm ngược -->
+              <div id="countdownOverlay" class="countdown-overlay hidden">
+                <div id="countdownNumber" class="countdown-number">3</div>
+                <div id="countdownSub" class="countdown-sub">Giữ dáng thật xinh nhé!</div>
+              </div>
+
+              <!-- Huy hiệu đang quay trước khi chụp -->
+              <div id="recBadge" class="rec-badge hidden" aria-live="polite">
+                <span class="rec-dot"></span>
+                <span>REC · Đang quay</span>
+              </div>
+
+              <!-- Xử lý lỗi Camera rõ ràng -->
+              <div id="cameraErrorBox" class="camera-error-box hidden">
+                <div class="camera-error-icon">📷</div>
+                <h3 id="cameraErrorTitle" style="margin: 0; font-size: 1.08rem;">Không thể truy cập camera</h3>
+                <p id="cameraErrorDesc" style="margin: 0; font-size: 0.88rem; color: #e2d4ce; max-width: 420px;"></p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px;">
+                  <button type="button" id="retryCameraBtn" class="btn btn-primary btn-sm">🔄 Thử cấp quyền lại</button>
+                  <button type="button" id="backToSetupFromErrBtn" class="btn btn-soft btn-sm">← Về cài đặt</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="cameraCaptionBar" class="camera-caption-bar">
+              <div id="cameraCaptionText" class="wysiwyg-caption-text"></div>
+              <div id="cameraDateText" class="wysiwyg-date-text"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thanh nút thao tác chụp -->
+        <div class="camera-controls-bar">
+          <div class="camera-tools-group">
+            <button type="button" id="backStep1Btn" class="btn btn-soft btn-sm">← Cài đặt</button>
+            <button type="button" id="flipCameraBtn" class="btn btn-outline btn-sm" title="Đổi camera trước/sau">🔄 Lật camera</button>
+            <button type="button" id="mirrorCameraBtn" class="btn btn-outline btn-sm">🪞 Gương: Bật</button>
+            <button type="button" id="recordCameraBtn" class="btn btn-outline btn-sm">🎬 Quay trước: Bật</button>
+            <button type="button" id="soundCameraBtn" class="btn btn-outline btn-sm">🔊 Âm: Bật</button>
+            <button type="button" id="fullscreenBtn" class="btn btn-outline btn-sm">⛶ Toàn màn hình</button>
+          </div>
+
+          <div class="camera-tools-group">
+            <button type="button" id="cancelSessionBtn" class="btn btn-danger-soft hidden">⏹️ Dừng chụp</button>
+            <button type="button" id="retakeAllBtn" class="btn btn-soft">↻ Chụp lại tất cả <span class="kbd">R</span></button>
+            <button type="button" id="startCaptureBtn" class="btn btn-primary" style="min-width: 190px;">
+              📸 Bắt đầu chụp <span class="kbd">Space</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cột phải: Tiến độ & Chụp lại từng tấm -->
+      <aside class="card slots-panel">
+        <div class="section-title" style="margin-bottom: 4px;">
+          <span>🎞️ Tiến độ lượt chụp</span>
+          <span id="captureProgressPill" class="progress-pill">Ảnh 0/4</span>
+        </div>
+        <p style="margin: 0; font-size: 0.82rem; color: var(--text-sub);">
+          Nhấn nút <strong>Chụp lại</strong> trên từng tấm nếu bạn muốn thay thế riêng tấm đó trước khi xuất ảnh.
+        </p>
+
+        <div id="capturedSlotsGrid" class="captured-slots-grid"></div>
+
+        <button type="button" id="goToResultBtn" class="btn btn-secondary" disabled style="width: 100%; margin-top: 4px;">
+          ✨ Xem & Lưu kết quả →
+        </button>
+      </aside>
+    </section>
+
+    <!-- =======================================================================
+         BƯỚC 3: KẾT QUẢ (XUẤT CANVAS >= 1200PX, TẢI VỀ, CHIA SẺ)
+         ======================================================================= -->
+    <section id="step3View" class="result-grid hidden">
+      <div class="card">
+        <div class="section-title" style="flex-wrap: wrap;">
+          <span>🎉 Thành phẩm của bạn</span>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <div id="resultModeTabs" class="result-mode-tabs hidden">
+              <button type="button" class="result-mode-btn active" data-rmode="photo">🖼️ Ảnh tĩnh</button>
+              <button type="button" class="result-mode-btn" data-rmode="video">🎬 Video kỷ niệm</button>
+            </div>
+            <span id="resultDimBadge" class="result-meta-badge">Độ phân giải: 1200 × 3162 px</span>
+          </div>
+        </div>
+        <div class="result-canvas-wrap">
+          <img id="resultPreviewImg" class="result-preview-img" alt="Ảnh photobooth hoàn chỉnh" />
+          <canvas id="resultMotionCanvas" class="result-preview-img hidden"></canvas>
+        </div>
+      </div>
+
+      <aside class="card">
+        <h2 class="section-title">Lưu & Chia sẻ</h2>
+        <div class="result-actions-stack">
+          <button type="button" id="downloadPngBtn" class="btn btn-primary">⬇️ Tải xuống PNG (Nét nhất)</button>
+          <button type="button" id="downloadJpgBtn" class="btn btn-secondary">⬇️ Tải xuống JPG (Nhẹ hơn)</button>
+          <button type="button" id="downloadMotionVideoBtn" class="btn btn-secondary hidden">🎬 Tải Video ghép (Cả khung)</button>
+          <button type="button" id="shareBtn" class="btn btn-outline">📤 Chia sẻ ảnh</button>
+
+          <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 6px 0;" />
+
+          <button type="button" id="retakeFromResultBtn" class="btn btn-soft">🔄 Chụp lại lượt này <span class="kbd">R</span></button>
+          <button type="button" id="editStyleFromResultBtn" class="btn btn-soft">🎨 Đổi khung / màu / filter</button>
+          <button type="button" id="newSessionBtn" class="btn btn-outline">✨ Chụp lượt mới</button>
+        </div>
+
+        <div id="resultClipsSection" class="hidden" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-soft);">
+          <div class="field-label" style="margin-bottom: 8px;">🎬 Clip quay trước từng tấm (bấm để xem & tải):</div>
+          <div id="resultClipsList" class="clip-chip-row"></div>
+          <div id="clipPlayerWrap" class="hidden">
+            <video id="clipPlayerVideo" class="clip-preview-player" controls playsinline loop autoplay muted></video>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+              <span id="clipPlayerTitle" style="font-size: 0.8rem; font-weight: 700; color: var(--text-sub);"></span>
+              <button type="button" id="downloadSingleClipBtn" class="btn btn-soft btn-sm">⬇️ Tải clip này</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-soft);">
+          <div class="field-label" style="margin-bottom: 8px;">Chụp lại nhanh từng tấm:</div>
+          <div id="resultRetakeMiniList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <!-- =========================================================================
+       CHƯƠNG TRÌNH JAVASCRIPT (CHIA MODULE RÕ RÀNG TRONG CÙNG FILE)
+       ========================================================================= -->
+  <script>
+    (() => {
+      "use strict";
+
+      /* =======================================================================
+         MODULE 1: DỮ LIỆU CẤU HÌNH & DANH MỤC (LAYOUT, FRAME, MÀU, BỘ LỌC)
+         ======================================================================= */
+      const CATALOG = {
+        layouts: [
+          { id: "single", name: "1 ảnh lớn", count: 1, desc: "1 tấm nổi bật", aspect: 4 / 3 },
+          { id: "strip4", name: "Photo strip dọc", count: 4, desc: "4 ảnh cổ điển", aspect: 3 / 2 },
+          { id: "grid2x2", name: "Lưới 2×2", count: 4, desc: "4 ảnh cân đối", aspect: 4 / 3 },
+          { id: "grid2x3", name: "Lưới 2×3", count: 6, desc: "6 ảnh kỷ niệm", aspect: 4 / 3 },
+          { id: "row2", name: "Ngang 2 ảnh", count: 2, desc: "2 ảnh song song", aspect: 4 / 3 }
+        ],
+        frames: [
+          { id: "plain", name: "Viền trơn" },
+          { id: "polaroid", name: "Polaroid" },
+          { id: "film", name: "Film Strip" },
+          { id: "hearts", name: "Trái tim" },
+          { id: "floral", name: "Hoa pastel" },
+          { id: "stars", name: "Ngôi sao" },
+          { id: "retro", name: "Retro Y2K" },
+          { id: "minimal", name: "Tối giản" },
+          { id: "washi", name: "Băng keo Washi" },
+          { id: "cloud", name: "Mây cầu vồng" }
+        ],
+        colors: [
+          { hex: "#FFF9F2", name: "Kem sữa" },
+          { hex: "#FFFFFF", name: "Trắng tinh" },
+          { hex: "#FFD6E0", name: "Hồng pastel" },
+          { hex: "#E2D4F8", name: "Tím oải hương" },
+          { hex: "#D0F4DE", name: "Xanh bạc hà" },
+          { hex: "#CDE8FF", name: "Xanh da trời" },
+          { hex: "#FFF3B0", name: "Vàng bơ" },
+          { hex: "#FFD8BE", name: "Cam đào" },
+          { hex: "#FF6B6B", name: "Đỏ san hô" },
+          { hex: "#4A6B5D", name: "Xanh rêu đậm" },
+          { hex: "#7A1C33", name: "Đỏ rượu vang" },
+          { hex: "#1B263B", name: "Xanh đêm" },
+          { hex: "#22222A", name: "Đen than" }
+        ],
+        filters: [
+          { id: "original", name: "Gốc", dot: "linear-gradient(135deg,#ff9a9e,#fad0c4)" },
+          { id: "bw", name: "Trắng đen", dot: "linear-gradient(135deg,#222,#ccc)" },
+          { id: "sepia", name: "Sepia", dot: "linear-gradient(135deg,#704214,#d2b48c)" },
+          { id: "vintage", name: "Vintage", dot: "linear-gradient(135deg,#c9a27e,#88a096)" },
+          { id: "bright", name: "Tươi sáng", dot: "linear-gradient(135deg,#ff6ec4,#7873f5)" },
+          { id: "cool", name: "Lạnh", dot: "linear-gradient(135deg,#89f7fe,#66a6ff)" },
+          { id: "warm", name: "Ấm", dot: "linear-gradient(135deg,#f6d365,#fda085)" },
+          { id: "grain", name: "Film grain", dot: "repeating-radial-gradient(#444 0 2px,#bbb 2px 4px)" }
+        ],
+        fonts: {
+          sans: '"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif',
+          rounded: '"Trebuchet MS", "Segoe UI", ui-rounded, sans-serif',
+          serif: 'Georgia, "Times New Roman", serif',
+          mono: '"Courier New", Consolas, monospace',
+          cursive: '"Brush Script MT", "Segoe Script", cursive, serif'
+        }
+      };
+
+      const DEFAULT_CONFIG = {
+        layout: "strip4",
+        frame: "polaroid",
+        bgColor: "#FFF9F2",
+        filter: "original",
+        brightness: 100,
+        contrast: 100,
+        countdown: 3,
+        interval: 2,
+        recordPreShot: true,
+        recordDuration: 3,
+        mirror: true,
+        sound: true,
+        caption: "Kỷ niệm xinh xắn ♡",
+        showDate: true,
+        font: "rounded",
+        customPngMode: "full"
+      };
+
+      /* =======================================================================
+         MODULE 2: TRẠNG THÁI ỨNG DỤNG & LƯU TRỮ AN TOÀN (LOCALSTORAGE)
+         ======================================================================= */
+      const STORAGE_KEY = "tiem_anh_photobooth_v1";
+
+      const Storage = {
+        load() {
+          try {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (!raw) return { ...DEFAULT_CONFIG };
+            const parsed = JSON.parse(raw);
+            return { ...DEFAULT_CONFIG, ...parsed };
+          } catch {
+            // Bỏ qua lặng lẽ nếu môi trường chặn lưu trữ
+            return { ...DEFAULT_CONFIG };
+          }
+        },
+        save(cfg) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+          } catch {
+            // Không báo lỗi nếu localStorage bị vô hiệu hóa
+          }
+        }
+      };
+
+      const state = {
+        config: Storage.load(),
+        currentStep: 1,
+        photos: [], // Mảng lưu ảnh gốc chưa gắn filter để người dùng đổi filter sau vẫn được
+        shotVideos: [], // Mảng lưu video quay trước khi chụp từng tấm ({ url, blob, mimeType, mirrored })
+        stream: null,
+        facingMode: "user",
+        hasMultipleCameras: false,
+        cameraError: null,
+        isCapturing: false,
+        cancelRequested: false,
+        activeTargetSlot: null, // Dùng khi chụp lại 1 tấm riêng lẻ
+        customPngImg: null,
+        customPngDataUrl: null,
+        finalCanvas: null,
+        finalBlob: null,
+        resultMode: "photo",
+        motionAnimId: null,
+        motionVideoEls: [],
+        activeClipIndex: 0
+      };
+
+      function clearShotVideos() {
+        state.shotVideos.forEach((v) => {
+          if (v && v.url) URL.revokeObjectURL(v.url);
+        });
+        state.shotVideos = [];
+      }
+
+      function clearSingleShotVideo(idx) {
+        const v = state.shotVideos[idx];
+        if (v && v.url) URL.revokeObjectURL(v.url);
+        state.shotVideos[idx] = null;
+      }
+
+      /* =======================================================================
+         MODULE 3: ÂM THANH WEB AUDIO (TIẾNG ĐẾM NGƯỢC & TIẾNG "TÁCH" SHUTTER)
+         ======================================================================= */
+      const SoundFX = {
+        ctx: null,
+        ensureCtx() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+        playTick(isLast = false) {
+          if (!state.config.sound) return;
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(isLast ? 880 : 620, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        },
+        playShutter() {
+          if (!state.config.sound) return;
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          // Tạo 2 tiếng màn trập cơ học "tách - cạch" bằng nhiễu trắng lọc băng thông
+          const triggerClick = (offset, duration, freq) => {
+            const now = ctx.currentTime + offset;
+            const bufferSize = Math.floor(ctx.sampleRate * duration);
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+            }
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+            const filter = ctx.createBiquadFilter();
+            filter.type = "bandpass";
+            filter.frequency.setValueAtTime(freq, now);
+            filter.Q.setValueAtTime(1.4, now);
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.55, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            noise.start(now);
+          };
+          triggerClick(0, 0.035, 2100);
+          triggerClick(0.055, 0.04, 1500);
+        }
+      };
+
+      /* =======================================================================
+         MODULE 4: TIỆN ÍCH MÀU SẮC & BỘ LỌC ẢNH (LIVE CSS + CANVAS FALLBACK)
+         ======================================================================= */
+      const FilterEngine = {
+        getCssFilter(cfg) {
+          const b = (cfg.brightness / 100).toFixed(2);
+          const c = (cfg.contrast / 100).toFixed(2);
+          switch (cfg.filter) {
+            case "bw":
+              return `grayscale(100%) brightness(${b}) contrast(${(c * 1.08).toFixed(2)})`;
+            case "sepia":
+              return `sepia(90%) brightness(${b}) contrast(${c})`;
+            case "vintage":
+              return `sepia(36%) saturate(84%) contrast(${(c * 0.92).toFixed(2)}) brightness(${(b * 1.04).toFixed(2)}) hue-rotate(-8deg)`;
+            case "bright":
+              return `saturate(132%) contrast(${(c * 1.06).toFixed(2)}) brightness(${(b * 1.08).toFixed(2)})`;
+            case "cool":
+              return `saturate(96%) hue-rotate(10deg) contrast(${(c * 1.03).toFixed(2)}) brightness(${(b * 1.02).toFixed(2)})`;
+            case "warm":
+              return `sepia(24%) saturate(124%) contrast(${(c * 1.02).toFixed(2)}) brightness(${(b * 1.03).toFixed(2)})`;
+            case "grain":
+              return `contrast(${(c * 1.08).toFixed(2)}) saturate(92%) brightness(${(b * 0.98).toFixed(2)})`;
+            default:
+              return `brightness(${b}) contrast(${c})`;
+          }
+        },
+        getTintColor(filterId) {
+          if (filterId === "cool") return "rgba(80, 165, 255, 0.10)";
+          if (filterId === "warm") return "rgba(255, 165, 70, 0.09)";
+          if (filterId === "vintage") return "rgba(180, 130, 90, 0.08)";
+          return "transparent";
+        },
+        supportsCtxFilter: null,
+        checkCtxFilterSupport() {
+          if (this.supportsCtxFilter !== null) return this.supportsCtxFilter;
+          try {
+            const c = document.createElement("canvas");
+            c.width = 2;
+            c.height = 2;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#ff0000";
+            ctx.fillRect(0, 0, 2, 2);
+            ctx.filter = "grayscale(100%)";
+            ctx.drawImage(c, 0, 0);
+            const d = ctx.getImageData(0, 0, 1, 1).data;
+            // Nếu grayscale hoạt động, R và G phải gần bằng nhau (không còn thuần đỏ 255,0,0)
+            this.supportsCtxFilter = Math.abs(d[0] - d[1]) < 20;
+          } catch {
+            this.supportsCtxFilter = false;
+          }
+          return this.supportsCtxFilter;
+        },
+        // Xử lý pixel dự phòng cho trình duyệt không hỗ trợ ctx.filter (ví dụ Safari cũ)
+        applyPixelFallback(ctx, x, y, w, h, cfg) {
+          const imgData = ctx.getImageData(x, y, w, h);
+          const data = imgData.data;
+          const b = cfg.brightness / 100;
+          const c = cfg.contrast / 100;
+          for (let i = 0; i < data.length; i += 4) {
+            let r = data[i];
+            let g = data[i + 1];
+            let bl = data[i + 2];
+
+            if (cfg.filter === "bw") {
+              const lum = 0.299 * r + 0.587 * g + 0.114 * bl;
+              r = g = bl = lum;
+            } else if (cfg.filter === "sepia") {
+              const nr = r * 0.393 + g * 0.769 + bl * 0.189;
+              const ng = r * 0.349 + g * 0.686 + bl * 0.168;
+              const nb = r * 0.272 + g * 0.534 + bl * 0.131;
+              r = r * 0.1 + nr * 0.9;
+              g = g * 0.1 + ng * 0.9;
+              bl = bl * 0.1 + nb * 0.9;
+            } else if (cfg.filter === "vintage") {
+              r = r * 0.9 + 18;
+              g = g * 0.86 + 12;
+              bl = bl * 0.78 + 16;
+            } else if (cfg.filter === "bright") {
+              r *= 1.08; g *= 1.08; bl *= 1.08;
+            } else if (cfg.filter === "cool") {
+              r *= 0.94; g *= 1.01; bl *= 1.1;
+            } else if (cfg.filter === "warm") {
+              r *= 1.1; g *= 1.03; bl *= 0.88;
+            }
+
+            // Độ sáng & độ tương phản
+            r = ((r * b - 128) * c) + 128;
+            g = ((g * b - 128) * c) + 128;
+            bl = ((bl * b - 128) * c) + 128;
+
+            data[i] = Math.max(0, Math.min(255, r));
+            data[i + 1] = Math.max(0, Math.min(255, g));
+            data[i + 2] = Math.max(0, Math.min(255, bl));
+          }
+          ctx.putImageData(imgData, x, y);
+        },
+        applyFilmGrain(ctx, x, y, w, h, amount = 22) {
+          const imgData = ctx.getImageData(x, y, w, h);
+          const data = imgData.data;
+          for (let i = 0; i < data.length; i += 4) {
+            const noise = (Math.random() - 0.5) * amount;
+            data[i] = Math.max(0, Math.min(255, data[i] + noise));
+            data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + noise));
+            data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + noise));
+          }
+          ctx.putImageData(imgData, x, y);
+        },
+        isDarkColor(hex) {
+          const clean = (hex || "#FFFFFF").replace("#", "");
+          const r = parseInt(clean.substring(0, 2), 16) || 255;
+          const g = parseInt(clean.substring(2, 4), 16) || 255;
+          const b = parseInt(clean.substring(4, 6), 16) || 255;
+          const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          return luminance < 0.52;
+        }
+      };
+
+      /* =======================================================================
+         MODULE 5: VẼ HỌA TIẾT KHUNG TRANG TRÍ BẰNG VECTOR CANVAS (10 MẪU)
+         ======================================================================= */
+      const FrameRenderer = {
+        roundRectPath(ctx, x, y, w, h, r) {
+          const rad = Math.min(r, w / 2, h / 2);
+          ctx.beginPath();
+          ctx.moveTo(x + rad, y);
+          ctx.arcTo(x + w, y, x + w, y + h, rad);
+          ctx.arcTo(x + w, y + h, x, y + h, rad);
+          ctx.arcTo(x, y + h, x, y, rad);
+          ctx.arcTo(x, y, x + w, y, rad);
+          ctx.closePath();
+        },
+        drawHeart(ctx, cx, cy, size, color, rot = 0) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(0, size * 0.3);
+          ctx.bezierCurveTo(-size * 0.6, -size * 0.35, -size, size * 0.2, 0, size);
+          ctx.bezierCurveTo(size, size * 0.2, size * 0.6, -size * 0.35, 0, size * 0.3);
+          ctx.fill();
+          ctx.restore();
+        },
+        drawFlower(ctx, cx, cy, r, petalColor, centerColor) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.fillStyle = petalColor;
+          for (let i = 0; i < 5; i++) {
+            ctx.save();
+            ctx.rotate((i * Math.PI * 2) / 5);
+            ctx.beginPath();
+            ctx.ellipse(0, -r * 0.55, r * 0.38, r * 0.55, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.fillStyle = centerColor;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        },
+        drawSparkle(ctx, cx, cy, r, color) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.quadraticCurveTo(0, 0, r, 0);
+          ctx.quadraticCurveTo(0, 0, 0, r);
+          ctx.quadraticCurveTo(0, 0, -r, 0);
+          ctx.quadraticCurveTo(0, 0, 0, -r);
+          ctx.fill();
+          ctx.restore();
+        },
+        drawStar5(ctx, cx, cy, outerR, color, rot = 0) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const rad = i % 2 === 0 ? outerR : outerR * 0.44;
+            const ang = (i * Math.PI) / 5 - Math.PI / 2;
+            if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+            else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        },
+        // Hàm vẽ trang trí chung cho cả Live Preview lẫn Export High-Res
+        drawDecorations(ctx, frameId, width, height, slots, bgColor) {
+          const u = width / 1200; // Hệ số tỷ lệ theo chiều rộng chuẩn 1200px
+          const darkBg = FilterEngine.isDarkColor(bgColor);
+          const ink = darkBg ? "rgba(255,250,245,0.88)" : "rgba(43,35,32,0.85)";
+          const softInk = darkBg ? "rgba(255,250,245,0.28)" : "rgba(43,35,32,0.18)";
+
+          ctx.save();
+          switch (frameId) {
+            case "plain": {
+              slots.forEach((s) => {
+                ctx.strokeStyle = softInk;
+                ctx.lineWidth = 3 * u;
+                this.roundRectPath(ctx, s.x, s.y, s.w, s.h, 12 * u);
+                ctx.stroke();
+              });
+              break;
+            }
+            case "polaroid": {
+              slots.forEach((s) => {
+                ctx.strokeStyle = darkBg ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.12)";
+                ctx.lineWidth = 4 * u;
+                ctx.strokeRect(s.x, s.y, s.w, s.h);
+              });
+              // Viền khung ngoài Polaroid tinh tế
+              ctx.strokeStyle = softInk;
+              ctx.lineWidth = 4 * u;
+              ctx.strokeRect(14 * u, 14 * u, width - 28 * u, height - 28 * u);
+              break;
+            }
+            case "film": {
+              const railW = Math.max(38 * u, width * 0.042);
+              ctx.fillStyle = "#1b191d";
+              ctx.fillRect(0, 0, railW, height);
+              ctx.fillRect(width - railW, 0, railW, height);
+
+              // Đục lỗ cuộn phim 35mm dọc 2 bên
+              const holeW = railW * 0.54;
+              const holeH = holeW * 0.72;
+              const stepY = holeH * 1.9;
+              ctx.fillStyle = bgColor;
+              for (let y = 26 * u; y < height - holeH; y += stepY) {
+                this.roundRectPath(ctx, (railW - holeW) / 2, y, holeW, holeH, 5 * u);
+                ctx.fill();
+                this.roundRectPath(ctx, width - railW + (railW - holeW) / 2, y, holeW, holeH, 5 * u);
+                ctx.fill();
+              }
+
+              // Đánh số kiểu phim cạnh từng ô ảnh
+              ctx.fillStyle = "#f4b942";
+              ctx.font = `bold ${Math.round(18 * u)}px monospace`;
+              slots.forEach((s, idx) => {
+                ctx.fillText(`0${idx + 1}A`, railW + 10 * u, s.y + 24 * u);
+              });
+              break;
+            }
+            case "hearts": {
+              slots.forEach((s) => {
+                ctx.strokeStyle = "#ff7597";
+                ctx.lineWidth = 4 * u;
+                this.roundRectPath(ctx, s.x, s.y, s.w, s.h, 16 * u);
+                ctx.stroke();
+              });
+              const palette = ["#ff5e7e", "#ff99b6", "#ffcad4", "#f472b6"];
+              const pts = [
+                [48, 42, 22, -0.25], [width / u - 54, 48, 24, 0.25],
+                [54, height / u - 56, 20, 0.2], [width / u - 56, height / u - 52, 24, -0.2],
+                [width / u * 0.5, 24, 15, 0], [32, height / u * 0.48, 16, -0.3],
+                [width / u - 34, height / u * 0.52, 16, 0.3]
+              ];
+              pts.forEach(([px, py, sz, rot], idx) => {
+                this.drawHeart(ctx, px * u, py * u, sz * u, palette[idx % palette.length], rot);
+              });
+              break;
+            }
+            case "floral": {
+              slots.forEach((s) => {
+                ctx.strokeStyle = "#e8a5b8";
+                ctx.lineWidth = 3 * u;
+                this.roundRectPath(ctx, s.x, s.y, s.w, s.h, 16 * u);
+                ctx.stroke();
+              });
+              const corners = [
+                [46, 46, 26, "#ffb3c6"], [84, 34, 16, "#ffd6e0"],
+                [width / u - 48, 48, 28, "#cdb4db"], [width / u - 88, 38, 16, "#ffc8dd"],
+                [48, height / u - 52, 26, "#ffd6a5"], [width / u - 52, height / u - 48, 28, "#ffb3c6"],
+                [30, height / u * 0.5, 18, "#bde0fe"], [width / u - 30, height / u * 0.5, 18, "#ffc8dd"]
+              ];
+              corners.forEach(([fx, fy, fr, col]) => {
+                // Lá xanh nhỏ
+                ctx.fillStyle = "#88c999";
+                ctx.beginPath();
+                ctx.ellipse((fx + 14) * u, (fy + 10) * u, 12 * u, 5 * u, 0.6, 0, Math.PI * 2);
+                ctx.fill();
+                this.drawFlower(ctx, fx * u, fy * u, fr * u, col, "#ffd166");
+              });
+              break;
+            }
+            case "stars": {
+              slots.forEach((s) => {
+                ctx.strokeStyle = darkBg ? "#ffd166" : "#a78bfa";
+                ctx.lineWidth = 3 * u;
+                this.roundRectPath(ctx, s.x, s.y, s.w, s.h, 14 * u);
+                ctx.stroke();
+              });
+              const stars = [
+                [48, 48, 22, "#fbbf24", 0.2], [width / u - 48, 48, 24, "#a78bfa", -0.2],
+                [50, height / u - 54, 22, "#f472b6", 0.1], [width / u - 54, height / u - 50, 24, "#fbbf24", -0.15]
+              ];
+              stars.forEach(([sx, sy, sr, col, rot]) => this.drawStar5(ctx, sx * u, sy * u, sr * u, col, rot));
+              const sp = [
+                [92, 34, 14, "#fbbf24"], [width / u - 94, 34, 13, "#fbbf24"],
+                [28, height / u * 0.42, 14, "#60a5fa"], [width / u - 28, height / u * 0.58, 15, "#f472b6"],
+                [width / u * 0.5, 28, 14, "#a78bfa"]
+              ];
+              sp.forEach(([sx, sy, sr, col]) => this.drawSparkle(ctx, sx * u, sy * u, sr * u, col));
+              break;
+            }
+            case "retro": {
+              // Viền kép nổi kiểu Y2K + thanh chấm cửa sổ
+              ctx.strokeStyle = ink;
+              ctx.lineWidth = 6 * u;
+              ctx.strokeRect(18 * u, 18 * u, width - 36 * u, height - 36 * u);
+
+              // Dải ô bàn cờ góc trên phải & dưới trái
+              const sq = 16 * u;
+              for (let r = 0; r < 2; r++) {
+                for (let c = 0; c < 6; c++) {
+                  if ((r + c) % 2 === 0) {
+                    ctx.fillStyle = "#ff5e7e";
+                    ctx.fillRect(width - 18 * u - (6 - c) * sq, 18 * u + r * sq, sq, sq);
+                    ctx.fillRect(18 * u + c * sq, height - 18 * u - (2 - r) * sq, sq, sq);
+                  }
+                }
+              }
+              // 3 nút cửa sổ retro góc trên trái
+              ["#ff5e7e", "#fbbf24", "#34d399"].forEach((col, i) => {
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.arc((44 + i * 26) * u, 42 * u, 8 * u, 0, Math.PI * 2);
+                ctx.fill();
+              });
+              slots.forEach((s) => {
+                ctx.fillStyle = ink;
+                ctx.fillRect(s.x + 8 * u, s.y + 8 * u, s.w, s.h);
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = 4 * u;
+                ctx.strokeRect(s.x, s.y, s.w, s.h);
+              });
+              break;
+            }
+            case "minimal": {
+              // Đường mảnh tinh tế + góc ngắm máy ảnh
+              ctx.strokeStyle = softInk;
+              ctx.lineWidth = 2 * u;
+              ctx.strokeRect(24 * u, 24 * u, width - 48 * u, height - 48 * u);
+              const L = 22 * u;
+              ctx.strokeStyle = ink;
+              ctx.lineWidth = 3 * u;
+              // 4 góc
+              [[24, 24, 1, 1], [width / u - 24, 24, -1, 1], [24, height / u - 24, 1, -1], [width / u - 24, height / u - 24, -1, -1]].forEach(([cx, cy, dx, dy]) => {
+                ctx.beginPath();
+                ctx.moveTo(cx * u, (cy + dy * 22) * u);
+                ctx.lineTo(cx * u, cy * u);
+                ctx.lineTo((cx + dx * 22) * u, cy * u);
+                ctx.stroke();
+              });
+              break;
+            }
+            case "washi": {
+              const tapes = ["#ffb3c6", "#bde0fe", "#fde68a", "#c7f9cc"];
+              slots.forEach((s, idx) => {
+                const col = tapes[idx % tapes.length];
+                // Miếng băng keo góc trên trái & trên phải của từng ảnh
+                [[s.x + 26 * u, s.y + 4 * u, -0.45], [s.x + s.w - 26 * u, s.y + 4 * u, 0.45]].forEach(([tx, ty, rot]) => {
+                  ctx.save();
+                  ctx.translate(tx, ty);
+                  ctx.rotate(rot);
+                  ctx.fillStyle = col;
+                  ctx.globalAlpha = 0.85;
+                  ctx.fillRect(-38 * u, -12 * u, 76 * u, 24 * u);
+                  ctx.restore();
+                });
+              });
+              break;
+            }
+            case "cloud": {
+              // Cầu vồng góc trên phải + mây bồng bềnh
+              const rx = width - 40 * u;
+              const ry = 40 * u;
+              ["#ff8fa3", "#ffd166", "#80ed99", "#90e0ef"].forEach((col, i) => {
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 10 * u;
+                ctx.beginPath();
+                ctx.arc(rx, ry, (72 - i * 11) * u, Math.PI * 0.5, Math.PI);
+                ctx.stroke();
+              });
+              const drawCloud = (cx, cy, sc) => {
+                ctx.fillStyle = darkBg ? "rgba(255,255,255,0.9)" : "#ffffff";
+                ctx.beginPath();
+                ctx.arc(cx, cy, 24 * sc * u, 0, Math.PI * 2);
+                ctx.arc(cx + 22 * sc * u, cy - 8 * sc * u, 28 * sc * u, 0, Math.PI * 2);
+                ctx.arc(cx + 46 * sc * u, cy, 22 * sc * u, 0, Math.PI * 2);
+                ctx.fill();
+              };
+              drawCloud(42 * u, 50 * u, 1.0);
+              drawCloud(44 * u, height - 56 * u, 1.15);
+              drawCloud(width - 110 * u, height - 52 * u, 1.05);
+              break;
+            }
+          }
+          ctx.restore();
+        }
+      };
+
+      /* =======================================================================
+         MODULE 6: QUẢN LÝ CAMERA (GETUSERMEDIA, LẬT CAMERA, GƯƠNG, XỬ LÝ LỖI)
+         ======================================================================= */
+      const CameraManager = {
+        async init(preferredFacing = state.facingMode) {
+          this.stop();
+          state.cameraError = null;
+          UI.hideCameraError();
+
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            state.cameraError = {
+              title: "Trình duyệt không hỗ trợ Camera",
+              desc: "Trình duyệt hiện tại không hỗ trợ getUserMedia hoặc trang đang chạy trong môi trường không bảo mật (cần HTTPS hoặc localhost)."
+            };
+            UI.showCameraError(state.cameraError);
+            return false;
+          }
+
+          try {
+            const constraints = {
+              audio: false,
+              video: {
+                facingMode: { ideal: preferredFacing },
+                width: { ideal: 1920 },
+                height: { ideal: 1080 }
+              }
+            };
+            const stream = await navigator.mediaDevices.getUserMedia(constraints);
+            state.stream = stream;
+            state.facingMode = preferredFacing;
+
+            // Kiểm tra số lượng camera để bật/tắt nút lật camera
+            try {
+              const devices = await navigator.mediaDevices.enumerateDevices();
+              const cams = devices.filter((d) => d.kind === "videoinput");
+              state.hasMultipleCameras = cams.length > 1;
+            } catch {
+              state.hasMultipleCameras = false;
+            }
+
+            const video = document.getElementById("cameraVideo");
+            video.srcObject = stream;
+            await video.play();
+
+            UI.syncPreviewVideos();
+            UI.updateCameraButtons();
+            return true;
+          } catch (err) {
+            let title = "Không thể mở camera";
+            let desc = "Đã xảy ra lỗi khi kết nối thiết bị quay hình.";
+            if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
+              title = "Bạn đã từ chối quyền Camera";
+              desc = "Vui lòng nhấn vào biểu tượng ổ khóa / camera trên thanh địa chỉ trình duyệt để cấp quyền Camera, sau đó bấm Thử cấp quyền lại.";
+            } else if (err.name === "NotFoundError" || err.name === "DevicesNotFoundError") {
+              title = "Không tìm thấy thiết bị Camera";
+              desc = "Thiết bị của bạn chưa kết nối webcam hoặc không có camera khả dụng.";
+            } else if (err.name === "NotReadableError" || err.name === "TrackStartError") {
+              title = "Camera đang được sử dụng";
+              desc = "Một ứng dụng khác (Zoom, Meet, OBS...) đang chiếm quyền camera. Hãy tắt ứng dụng đó và thử lại.";
+            } else if (err.name === "OverconstrainedError") {
+              // Thử lại với cấu hình cơ bản nhất
+              try {
+                const fallbackStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                state.stream = fallbackStream;
+                const video = document.getElementById("cameraVideo");
+                video.srcObject = fallbackStream;
+                await video.play();
+                UI.syncPreviewVideos();
+                UI.updateCameraButtons();
+                return true;
+              } catch {
+                desc = "Camera không đáp ứng được độ phân giải yêu cầu.";
+              }
+            }
+            state.cameraError = { title, desc };
+            UI.showCameraError(state.cameraError);
+            return false;
+          }
+        },
+        stop() {
+          if (state.stream) {
+            state.stream.getTracks().forEach((t) => t.stop());
+            state.stream = null;
+          }
+        },
+        async flip() {
+          const nextMode = state.facingMode === "user" ? "environment" : "user";
+          await this.init(nextMode);
+          UI.showToast(nextMode === "user" ? "Đã chuyển sang Camera trước" : "Đã chuyển sang Camera sau");
+        },
+        captureRawFrame() {
+          const video = document.getElementById("cameraVideo");
+          if (!video || !video.videoWidth) return null;
+          const off = document.createElement("canvas");
+          off.width = video.videoWidth;
+          off.height = video.videoHeight;
+          const ctx = off.getContext("2d");
+          if (state.config.mirror) {
+            ctx.translate(off.width, 0);
+            ctx.scale(-1, 1);
+          }
+          ctx.drawImage(video, 0, 0, off.width, off.height);
+          return off.toDataURL("image/png");
+        }
+      };
+
+      /* =======================================================================
+         MODULE 7: GHÉP ẢNH ĐỘ PHÂN GIẢI CAO (>= 1200PX CHIỀU RỘNG)
+         ======================================================================= */
+      const Composer = {
+        getLayoutSpec(layoutId, cfg) {
+          const hasFooter = Boolean((cfg.caption && cfg.caption.trim()) || cfg.showDate);
+          const isPolaroid = cfg.frame === "polaroid";
+          const isFilm = cfg.frame === "film";
+          const footerH = hasFooter ? (isPolaroid ? 220 : 175) : (isPolaroid ? 130 : 74);
+
+          if (layoutId === "single") {
+            const width = 1200;
+            const padX = isFilm ? 96 : 76;
+            const padTop = 76;
+            const slotW = width - padX * 2;
+            const slotH = Math.round(slotW * 0.75);
+            const slots = [{ x: padX, y: padTop, w: slotW, h: slotH }];
+            return { width, height: padTop + slotH + footerH, slots, footerY: padTop + slotH, footerH };
+          }
+          if (layoutId === "strip4") {
+            const width = 1200;
+            const padX = isFilm ? 105 : 88;
+            const padTop = 86;
+            const gap = 42;
+            const slotW = width - padX * 2;
+            const slotH = Math.round(slotW * (2 / 3));
+            const slots = Array.from({ length: 4 }, (_, i) => ({
+              x: padX,
+              y: padTop + i * (slotH + gap),
+              w: slotW,
+              h: slotH
+            }));
+            const bottomY = padTop + 4 * slotH + 3 * gap;
+            return { width, height: bottomY + footerH, slots, footerY: bottomY, footerH };
+          }
+          if (layoutId === "grid2x2") {
+            const width = 1400;
+            const padX = isFilm ? 96 : 74;
+            const padTop = 74;
+            const gap = 38;
+            const slotW = Math.round((width - padX * 2 - gap) / 2);
+            const slotH = Math.round(slotW * 0.75);
+            const slots = [];
+            for (let r = 0; r < 2; r++) {
+              for (let c = 0; c < 2; c++) {
+                slots.push({ x: padX + c * (slotW + gap), y: padTop + r * (slotH + gap), w: slotW, h: slotH });
+              }
+            }
+            const bottomY = padTop + 2 * slotH + gap;
+            return { width, height: bottomY + footerH, slots, footerY: bottomY, footerH };
+          }
+          if (layoutId === "grid2x3") {
+            const width = 1400;
+            const padX = isFilm ? 96 : 74;
+            const padTop = 74;
+            const gap = 36;
+            const slotW = Math.round((width - padX * 2 - gap) / 2);
+            const slotH = Math.round(slotW * 0.75);
+            const slots = [];
+            for (let r = 0; r < 3; r++) {
+              for (let c = 0; c < 2; c++) {
+                slots.push({ x: padX + c * (slotW + gap), y: padTop + r * (slotH + gap), w: slotW, h: slotH });
+              }
+            }
+            const bottomY = padTop + 3 * slotH + 2 * gap;
+            return { width, height: bottomY + footerH, slots, footerY: bottomY, footerH };
+          }
+          // row2: Ngang 2 ảnh
+          const width = 1600;
+          const padX = isFilm ? 105 : 74;
+          const padTop = 74;
+          const gap = 42;
+          const slotW = Math.round((width - padX * 2 - gap) / 2);
+          const slotH = Math.round(slotW * 0.75);
+          const slots = [
+            { x: padX, y: padTop, w: slotW, h: slotH },
+            { x: padX + slotW + gap, y: padTop, w: slotW, h: slotH }
+          ];
+          const bottomY = padTop + slotH;
+          return { width, height: bottomY + footerH, slots, footerY: bottomY, footerH };
+        },
+        loadImage(src) {
+          return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = src;
+          });
+        },
+        drawImageCover(ctx, src, x, y, w, h, mirror = false) {
+          const srcW = src.videoWidth || src.width;
+          const srcH = src.videoHeight || src.height;
+          if (!srcW || !srcH) return;
+          const imgRatio = srcW / srcH;
+          const boxRatio = w / h;
+          let sx = 0, sy = 0, sw = srcW, sh = srcH;
+          if (imgRatio > boxRatio) {
+            sw = srcH * boxRatio;
+            sx = (srcW - sw) / 2;
+          } else {
+            sh = srcW / boxRatio;
+            sy = (srcH - sh) / 2;
+          }
+          ctx.save();
+          if (mirror) {
+            ctx.translate(x + w, y);
+            ctx.scale(-1, 1);
+            ctx.drawImage(src, sx, sy, sw, sh, 0, 0, w, h);
+          } else {
+            ctx.drawImage(src, sx, sy, sw, sh, x, y, w, h);
+          }
+          ctx.restore();
+        },
+        formatCurrentDateTime() {
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, "0");
+          return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} · ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        },
+        // Hàm dùng chung để vẽ cả Ảnh tĩnh độ phân giải cao lẫn Video ghép chuyển động
+        drawFrameToCanvas(canvas, spec, mediaItems, isMotion = false) {
+          const cfg = state.config;
+          const ctx = canvas.getContext("2d");
+
+          // 1. Nền dải ảnh
+          ctx.fillStyle = cfg.bgColor;
+          ctx.fillRect(0, 0, spec.width, spec.height);
+
+          // 2. Vẽ từng ô ảnh/video với bo góc, bộ lọc màu, độ sáng/tương phản
+          const canCtxFilter = FilterEngine.checkCtxFilterSupport();
+          const slotRadius = cfg.frame === "polaroid" || cfg.frame === "retro" || cfg.frame === "film" ? 4 : 14;
+
+          for (let i = 0; i < spec.slots.length; i++) {
+            const s = spec.slots[i];
+            const item = mediaItems[i];
+            if (!item || !item.source) continue;
+
+            ctx.save();
+            FrameRenderer.roundRectPath(ctx, s.x, s.y, s.w, s.h, slotRadius);
+            ctx.clip();
+
+            if (canCtxFilter) {
+              ctx.filter = FilterEngine.getCssFilter(cfg);
+            }
+            this.drawImageCover(ctx, item.source, s.x, s.y, s.w, s.h, Boolean(item.mirror));
+            ctx.filter = "none";
+
+            if (!canCtxFilter && !isMotion) {
+              FilterEngine.applyPixelFallback(ctx, s.x, s.y, s.w, s.h, cfg);
+            }
+
+            // Phủ lớp màu nhẹ cho bộ lọc Lạnh/Ấm/Vintage
+            const tint = FilterEngine.getTintColor(cfg.filter);
+            if (tint !== "transparent") {
+              ctx.fillStyle = tint;
+              ctx.fillRect(s.x, s.y, s.w, s.h);
+            }
+
+            // Nhiễu Film grain thực trên canvas ảnh tĩnh
+            if (cfg.filter === "grain" && !isMotion) {
+              FilterEngine.applyFilmGrain(ctx, s.x, s.y, s.w, s.h, 24);
+            }
+
+            // Nếu khung PNG tùy chỉnh ở chế độ phủ từng ô
+            if (state.customPngImg && cfg.customPngMode === "slot") {
+              ctx.drawImage(state.customPngImg, s.x, s.y, s.w, s.h);
+            }
+
+            ctx.restore();
+          }
+
+          // 3. Vẽ họa tiết khung trang trí vector
+          FrameRenderer.drawDecorations(ctx, cfg.frame, spec.width, spec.height, spec.slots, cfg.bgColor);
+
+          // 4. Khung PNG trong suốt phủ toàn bộ
+          if (state.customPngImg && cfg.customPngMode === "full") {
+            ctx.drawImage(state.customPngImg, 0, 0, spec.width, spec.height);
+          }
+
+          // 5. Chú thích & ngày giờ ở chân dải ảnh
+          const darkBg = FilterEngine.isDarkColor(cfg.bgColor);
+          const textColor = darkBg ? "#FFF9F5" : "#2B2320";
+          const subTextColor = darkBg ? "rgba(255,249,245,0.75)" : "rgba(43,35,32,0.68)";
+          const fontFamily = CATALOG.fonts[cfg.font] || CATALOG.fonts.sans;
+          const captionText = (cfg.caption || "").trim();
+          const dateText = cfg.showDate ? this.formatCurrentDateTime() : "";
+
+          if (captionText || dateText) {
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            const centerX = spec.width / 2;
+            const midY = spec.footerY + spec.footerH * 0.48;
+
+            if (captionText && dateText) {
+              ctx.fillStyle = textColor;
+              ctx.font = `700 ${Math.round(spec.width * 0.036)}px ${fontFamily}`;
+              ctx.fillText(captionText, centerX, midY - spec.width * 0.019, spec.width * 0.84);
+
+              ctx.fillStyle = subTextColor;
+              ctx.font = `600 ${Math.round(spec.width * 0.02)}px ${fontFamily}`;
+              ctx.fillText(dateText, centerX, midY + spec.width * 0.022);
+            } else if (captionText) {
+              ctx.fillStyle = textColor;
+              ctx.font = `700 ${Math.round(spec.width * 0.038)}px ${fontFamily}`;
+              ctx.fillText(captionText, centerX, midY, spec.width * 0.84);
+            } else {
+              ctx.fillStyle = subTextColor;
+              ctx.font = `600 ${Math.round(spec.width * 0.022)}px ${fontFamily}`;
+              ctx.fillText(dateText, centerX, midY);
+            }
+          }
+        },
+        async renderFinal() {
+          const cfg = state.config;
+          const spec = this.getLayoutSpec(cfg.layout, cfg);
+          const canvas = document.createElement("canvas");
+          canvas.width = spec.width;
+          canvas.height = spec.height;
+
+          const loadedImgs = await Promise.all(
+            spec.slots.map((_, i) => (state.photos[i] ? this.loadImage(state.photos[i]) : Promise.resolve(null)))
+          );
+          const mediaItems = loadedImgs.map((img) => ({ source: img, mirror: false }));
+          this.drawFrameToCanvas(canvas, spec, mediaItems, false);
+
+          state.finalCanvas = canvas;
+          return canvas;
+        }
+      };
+
+      /* =======================================================================
+         MODULE 7B: QUAY VIDEO TRƯỚC KHI CHỤP & GHÉP VIDEO KỶ NIỆM (MEDIARECORDER)
+         ======================================================================= */
+      const VideoRecorder = {
+        isSupported() {
+          return typeof MediaRecorder !== "undefined";
+        },
+        pickMimeType() {
+          if (!this.isSupported() || typeof MediaRecorder.isTypeSupported !== "function") return "";
+          const candidates = [
+            "video/mp4;codecs=avc1",
+            "video/mp4",
+            "video/webm;codecs=vp9",
+            "video/webm;codecs=vp8",
+            "video/webm"
+          ];
+          return candidates.find((t) => MediaRecorder.isTypeSupported(t)) || "";
+        },
+        getExt(mimeType) {
+          return mimeType && mimeType.includes("mp4") ? "mp4" : "webm";
+        },
+        start(stream, mirrored) {
+          if (!this.isSupported() || !stream) return null;
+          try {
+            const mimeType = this.pickMimeType();
+            const options = mimeType ? { mimeType, videoBitsPerSecond: 2500000 } : {};
+            const recorder = new MediaRecorder(stream, options);
+            const chunks = [];
+            let stopped = false;
+
+            recorder.ondataavailable = (e) => {
+              if (e.data && e.data.size > 0) chunks.push(e.data);
+            };
+
+            const stopPromise = new Promise((resolve) => {
+              recorder.onstop = () => {
+                if (chunks.length === 0) {
+                  resolve(null);
+                  return;
+                }
+                const finalMime = recorder.mimeType || mimeType || "video/webm";
+                const blob = new Blob(chunks, { type: finalMime });
+                const url = URL.createObjectURL(blob);
+                resolve({ blob, url, mimeType: finalMime, mirrored });
+              };
+              recorder.onerror = () => resolve(null);
+            });
+
+            recorder.start(200);
+            return {
+              stop(discard = false) {
+                if (stopped) return Promise.resolve(null);
+                stopped = true;
+                if (discard) chunks.length = 0;
+                if (recorder.state !== "inactive") {
+                  recorder.stop();
+                }
+                return stopPromise.then((res) => {
+                  if (discard && res && res.url) {
+                    URL.revokeObjectURL(res.url);
+                    return null;
+                  }
+                  return res;
+                });
+              }
+            };
+          } catch {
+            return null;
+          }
+        }
+      };
+
+      const MotionComposer = {
+        stopPreview() {
+          if (state.motionAnimId) {
+            cancelAnimationFrame(state.motionAnimId);
+            state.motionAnimId = null;
+          }
+          state.motionVideoEls.forEach((v) => {
+            if (v) {
+              v.pause();
+              v.src = "";
+            }
+          });
+          state.motionVideoEls = [];
+        },
+        async prepareMediaItems(spec) {
+          const fallbackImgs = await Promise.all(
+            spec.slots.map((_, i) => (state.photos[i] ? Composer.loadImage(state.photos[i]) : Promise.resolve(null)))
+          );
+          const videoEls = [];
+          const items = await Promise.all(
+            spec.slots.map(async (_, i) => {
+              const clip = state.shotVideos[i];
+              if (!clip || !clip.url) {
+                videoEls.push(null);
+                return { source: fallbackImgs[i], mirror: false };
+              }
+              const vid = document.createElement("video");
+              vid.src = clip.url;
+              vid.muted = true;
+              vid.loop = true;
+              vid.playsInline = true;
+              await new Promise((res) => {
+                vid.onloadeddata = res;
+                vid.onerror = res;
+                setTimeout(res, 1200);
+              });
+              vid.play().catch(() => {});
+              videoEls.push(vid);
+              return { source: vid, mirror: Boolean(clip.mirrored) };
+            })
+          );
+          return { items, videoEls };
+        },
+        async startPreview() {
+          this.stopPreview();
+          const canvas = document.getElementById("resultMotionCanvas");
+          const cfg = state.config;
+          const spec = Composer.getLayoutSpec(cfg.layout, cfg);
+
+          // Thu nhỏ tỷ lệ nhẹ nếu dải ảnh quá cao để xem trực tiếp mượt 30fps
+          const scale = spec.height > 2000 ? 0.55 : 0.72;
+          const scaledSpec = {
+            width: Math.round(spec.width * scale),
+            height: Math.round(spec.height * scale),
+            footerY: spec.footerY * scale,
+            footerH: spec.footerH * scale,
+            slots: spec.slots.map((s) => ({
+              x: s.x * scale,
+              y: s.y * scale,
+              w: s.w * scale,
+              h: s.h * scale
+            }))
+          };
+          canvas.width = scaledSpec.width;
+          canvas.height = scaledSpec.height;
+
+          const { items, videoEls } = await this.prepareMediaItems(scaledSpec);
+          state.motionVideoEls = videoEls;
+
+          const renderLoop = () => {
+            if (state.currentStep !== 3 || state.resultMode !== "video") return;
+            Composer.drawFrameToCanvas(canvas, scaledSpec, items, true);
+            state.motionAnimId = requestAnimationFrame(renderLoop);
+          };
+          renderLoop();
+        },
+        async exportCombinedVideo() {
+          if (!VideoRecorder.isSupported() || typeof HTMLCanvasElement.prototype.captureStream !== "function") {
+            UI.showToast("Trình duyệt không hỗ trợ xuất video ghép. Bạn vẫn có thể tải từng clip!");
+            return;
+          }
+          const btn = document.getElementById("downloadMotionVideoBtn");
+          const oldText = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = "⏳ Đang ghép video...";
+
+          const cfg = state.config;
+          const spec = Composer.getLayoutSpec(cfg.layout, cfg);
+          const scale = spec.height > 2000 ? 0.65 : 0.85;
+          const scaledSpec = {
+            width: Math.round(spec.width * scale),
+            height: Math.round(spec.height * scale),
+            footerY: spec.footerY * scale,
+            footerH: spec.footerH * scale,
+            slots: spec.slots.map((s) => ({
+              x: s.x * scale,
+              y: s.y * scale,
+              w: s.w * scale,
+              h: s.h * scale
+            }))
+          };
+
+          const offCanvas = document.createElement("canvas");
+          offCanvas.width = scaledSpec.width;
+          offCanvas.height = scaledSpec.height;
+          const { items, videoEls } = await this.prepareMediaItems(scaledSpec);
+
+          // Đặt tất cả video về đầu và tính thời lượng vòng lặp (tối đa 4.5s)
+          let maxDur = 2.8;
+          videoEls.forEach((v) => {
+            if (v) {
+              v.currentTime = 0;
+              if (isFinite(v.duration) && v.duration > 0.5) {
+                maxDur = Math.max(maxDur, Math.min(v.duration, 5));
+              }
+            }
+          });
+
+          const stream = offCanvas.captureStream(30);
+          const rec = VideoRecorder.start(stream, false);
+          if (!rec) {
+            videoEls.forEach((v) => v && v.pause());
+            btn.disabled = false;
+            btn.textContent = oldText;
+            UI.showToast("Không thể khởi tạo bộ ghi video trên trình duyệt này.");
+            return;
+          }
+
+          let active = true;
+          const drawTick = () => {
+            if (!active) return;
+            Composer.drawFrameToCanvas(offCanvas, scaledSpec, items, true);
+            requestAnimationFrame(drawTick);
+          };
+          drawTick();
+
+          await CaptureController.sleep(Math.round(maxDur * 1000));
+          active = false;
+          const result = await rec.stop(false);
+          videoEls.forEach((v) => {
+            if (v) {
+              v.pause();
+              v.src = "";
+            }
+          });
+
+          btn.disabled = false;
+          btn.textContent = oldText;
+
+          if (result && result.url) {
+            const ext = VideoRecorder.getExt(result.mimeType);
+            const a = document.createElement("a");
+            const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+            a.href = result.url;
+            a.download = `photobooth-video-${stamp}.${ext}`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(result.url), 3000);
+            UI.showToast(`Đã tải Video ghép (.${ext.toUpperCase()})!`);
+          } else {
+            UI.showToast("Xuất video chưa thành công, hãy thử lại hoặc tải từng clip!");
+          }
+        }
+      };
+
+      /* =======================================================================
+         MODULE 8: QUẢN LÝ LUỒNG CHỤP TỰ ĐỘNG & ĐẾM NGƯỢC
+         ======================================================================= */
+      const CaptureController = {
+        sleep(ms) {
+          return new Promise((resolve) => setTimeout(resolve, ms));
+        },
+        triggerFlash() {
+          const flash = document.getElementById("flashOverlay");
+          flash.classList.remove("firing");
+          void flash.offsetWidth;
+          flash.classList.add("firing");
+        },
+        // Đếm ngược & quay video trước khi chụp một tấm (dùng chung cho chụp mới và chụp lại từng tấm)
+        async captureOneSlot(slotIdx, label) {
+          const overlay = document.getElementById("countdownOverlay");
+          const numEl = document.getElementById("countdownNumber");
+          const subEl = document.getElementById("countdownSub");
+          const recBadge = document.getElementById("recBadge");
+          const seconds = state.config.countdown;
+          const shouldRecord = Boolean(state.config.recordPreShot && VideoRecorder.isSupported() && state.stream);
+          const recWindow = state.config.recordDuration === 0 ? seconds : Math.min(seconds, state.config.recordDuration);
+          let recHandle = null;
+
+          overlay.classList.remove("hidden");
+          subEl.textContent = label;
+
+          for (let t = seconds; t >= 1; t--) {
+            if (state.cancelRequested) {
+              overlay.classList.add("hidden");
+              recBadge.classList.add("hidden");
+              if (recHandle) await recHandle.stop(true);
+              return false;
+            }
+
+            if (shouldRecord && !recHandle && t <= recWindow) {
+              recHandle = VideoRecorder.start(state.stream, Boolean(state.config.mirror));
+              if (recHandle) recBadge.classList.remove("hidden");
+            }
+
+            // Reset animation để số nảy mượt mỗi giây
+            numEl.style.animation = "none";
+            void numEl.offsetWidth;
+            numEl.style.animation = "";
+            numEl.textContent = String(t);
+            SoundFX.playTick(t === 1);
+            await this.sleep(1000);
+          }
+
+          overlay.classList.add("hidden");
+          recBadge.classList.add("hidden");
+
+          if (state.cancelRequested) {
+            if (recHandle) await recHandle.stop(true);
+            return false;
+          }
+
+          this.triggerFlash();
+          SoundFX.playShutter();
+          const shot = CameraManager.captureRawFrame();
+          if (shot) state.photos[slotIdx] = shot;
+
+          clearSingleShotVideo(slotIdx);
+          if (recHandle) {
+            const clip = await recHandle.stop(false);
+            if (clip) state.shotVideos[slotIdx] = clip;
+          }
+          return true;
+        },
+        async startSession(singleSlotIndex = null) {
+          if (state.isCapturing) return;
+          if (!state.stream) {
+            const ok = await CameraManager.init();
+            if (!ok) return;
+          }
+
+          const layout = CATALOG.layouts.find((l) => l.id === state.config.layout);
+          const total = layout.count;
+
+          state.isCapturing = true;
+          state.cancelRequested = false;
+          UI.updateCaptureControlsState();
+
+          if (singleSlotIndex !== null) {
+            // Chụp lại riêng 1 tấm (kèm quay lại clip trước khi chụp tấm đó)
+            state.activeTargetSlot = singleSlotIndex;
+            UI.renderSlotsPanel();
+            await this.captureOneSlot(singleSlotIndex, `Chụp lại tấm ${singleSlotIndex + 1}/${total}`);
+          } else {
+            // Chụp liên tiếp đủ số ảnh của bố cục
+            state.photos = new Array(total).fill(null);
+            clearShotVideos();
+            state.shotVideos = new Array(total).fill(null);
+
+            for (let i = 0; i < total; i++) {
+              if (state.cancelRequested) break;
+              state.activeTargetSlot = i;
+              UI.renderSlotsPanel();
+
+              if (i > 0) {
+                // Khoảng nghỉ giữa các tấm
+                const restOverlay = document.getElementById("countdownOverlay");
+                const numEl = document.getElementById("countdownNumber");
+                const subEl = document.getElementById("countdownSub");
+                restOverlay.classList.remove("hidden");
+                numEl.textContent = "✨";
+                subEl.textContent = `Chuẩn bị ảnh ${i + 1}/${total}...`;
+                await this.sleep(state.config.interval * 1000);
+                restOverlay.classList.add("hidden");
+                if (state.cancelRequested) break;
+              }
+
+              const ok = await this.captureOneSlot(i, `Ảnh ${i + 1}/${total} — Tạo dáng nhé!`);
+              if (!ok) break;
+              UI.renderSlotsPanel();
+            }
+          }
+
+          state.activeTargetSlot = null;
+          state.isCapturing = false;
+          state.cancelRequested = false;
+          document.getElementById("countdownOverlay").classList.add("hidden");
+          document.getElementById("recBadge").classList.add("hidden");
+          UI.renderSlotsPanel();
+          UI.updateCaptureControlsState();
+
+          // Kiểm tra nếu đã chụp đủ tất cả các tấm
+          const allFilled = state.photos.length === total && state.photos.every(Boolean);
+          if (allFilled) {
+            UI.showToast(
+              singleSlotIndex !== null
+                ? `Đã cập nhật tấm ${singleSlotIndex + 1}! Nhấn Xem kết quả hoặc chụp lại thêm.`
+                : "Đã chụp xong! Hãy kiểm tra các tấm hoặc nhấn Xem & Lưu kết quả."
+            );
+          }
+        },
+        cancel() {
+          if (!state.isCapturing) return;
+          state.cancelRequested = true;
+          UI.showToast("Đã dừng lượt chụp");
+        }
+      };
+
+      /* =======================================================================
+         MODULE 9: GIAO DIỆN & TƯƠNG TÁC NGƯỜI DÙNG (UI CONTROLLER)
+         ======================================================================= */
+      const UI = {
+        toastTimer: null,
+        showToast(msg) {
+          const el = document.getElementById("toastBanner");
+          el.textContent = msg;
+          el.classList.add("show");
+          clearTimeout(this.toastTimer);
+          this.toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+        },
+        getLayoutObj() {
+          return CATALOG.layouts.find((l) => l.id === state.config.layout) || CATALOG.layouts[1];
+        },
+        renderLayoutCards() {
+          const grid = document.getElementById("layoutGrid");
+          const svgs = {
+            single: '<rect x="10" y="8" width="44" height="34" rx="4" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="2"/>',
+            strip4: '<rect x="21" y="4" width="22" height="9" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="21" y="15" width="22" height="9" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="21" y="26" width="22" height="9" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="21" y="37" width="22" height="9" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/>',
+            grid2x2: '<rect x="11" y="7" width="19" height="16" rx="3" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.8"/><rect x="34" y="7" width="19" height="16" rx="3" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.8"/><rect x="11" y="27" width="19" height="16" rx="3" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.8"/><rect x="34" y="27" width="19" height="16" rx="3" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.8"/>',
+            grid2x3: '<rect x="13" y="4" width="17" height="12" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="34" y="4" width="17" height="12" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="13" y="19" width="17" height="12" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="34" y="19" width="17" height="12" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="13" y="34" width="17" height="12" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="34" y="34" width="17" height="12" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/>',
+            row2: '<rect x="6" y="13" width="24" height="24" rx="3" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.8"/><rect x="34" y="13" width="24" height="24" rx="3" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.8"/>'
+          };
+          grid.innerHTML = CATALOG.layouts.map((l) => `
+            <button type="button" class="option-card ${state.config.layout === l.id ? "selected" : ""}" data-layout="${l.id}">
+              <svg width="64" height="50" viewBox="0 0 64 50" aria-hidden="true">${svgs[l.id]}</svg>
+              <span class="option-card-title">${l.name}</span>
+              <span class="option-card-meta">${l.desc}</span>
+            </button>
+          `).join("");
+
+          grid.querySelectorAll("[data-layout]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const nextLayout = btn.dataset.layout;
+              if (state.config.layout !== nextLayout) {
+                state.config.layout = nextLayout;
+                state.photos = []; // Xóa ảnh cũ nếu đổi số lượng ảnh của bố cục
+                clearShotVideos();
+                this.onConfigChanged();
+                this.renderLayoutCards();
+              }
+            });
+          });
+        },
+        renderFrameCards() {
+          const grid = document.getElementById("frameGrid");
+          grid.innerHTML = CATALOG.frames.map((f) => `
+            <button type="button" class="option-card ${state.config.frame === f.id ? "selected" : ""}" data-frame="${f.id}">
+              <div class="frame-thumb">
+                <canvas width="136" height="104" class="mini-frame-canvas" data-mini-frame="${f.id}" style="width:68px;height:52px;"></canvas>
+              </div>
+              <span class="option-card-title">${f.name}</span>
+            </button>
+          `).join("");
+
+          // Vẽ hình minh họa mini cho từng mẫu khung bằng chính FrameRenderer
+          grid.querySelectorAll("[data-mini-frame]").forEach((c) => {
+            const ctx = c.getContext("2d");
+            const fid = c.dataset.miniFrame;
+            const slot = { x: 20, y: 14, w: 96, h: 66 };
+            ctx.clearRect(0, 0, c.width, c.height);
+            ctx.fillStyle = "#fff9f2";
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.fillStyle = "#ffe0e9";
+            ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
+            ctx.save();
+            ctx.scale(0.16, 0.16);
+            FrameRenderer.drawDecorations(
+              ctx,
+              fid,
+              c.width / 0.16,
+              c.height / 0.16,
+              [{ x: slot.x / 0.16, y: slot.y / 0.16, w: slot.w / 0.16, h: slot.h / 0.16 }],
+              "#fff9f2"
+            );
+            ctx.restore();
+          });
+
+          grid.querySelectorAll("[data-frame]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.config.frame = btn.dataset.frame;
+              this.onConfigChanged();
+              this.renderFrameCards();
+            });
+          });
+        },
+        renderColorPalette() {
+          const wrap = document.getElementById("colorPalette");
+          const swatchesHtml = CATALOG.colors.map((c) => `
+            <button type="button"
+              class="color-swatch ${state.config.bgColor.toUpperCase() === c.hex.toUpperCase() ? "selected" : ""}"
+              style="background-color: ${c.hex};"
+              title="${c.name} (${c.hex})"
+              data-color="${c.hex}">
+            </button>
+          `).join("");
+
+          wrap.innerHTML = swatchesHtml + `
+            <label class="color-picker-wrap" title="Chọn màu tùy ý">
+              <input type="color" id="customColorPicker" value="${state.config.bgColor}" />
+              <span>Tùy chọn</span>
+            </label>
+          `;
+
+          wrap.querySelectorAll("[data-color]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.config.bgColor = btn.dataset.color;
+              this.onConfigChanged();
+              this.renderColorPalette();
+            });
+          });
+
+          document.getElementById("customColorPicker").addEventListener("input", (e) => {
+            state.config.bgColor = e.target.value;
+            this.onConfigChanged();
+            wrap.querySelectorAll(".color-swatch").forEach((s) => s.classList.remove("selected"));
+          });
+        },
+        renderFilters() {
+          const grid = document.getElementById("filterGrid");
+          grid.innerHTML = CATALOG.filters.map((f) => `
+            <button type="button" class="filter-pill ${state.config.filter === f.id ? "selected" : ""}" data-filter="${f.id}">
+              <span class="filter-dot" style="background: ${f.dot};"></span>
+              <span>${f.name}</span>
+            </button>
+          `).join("");
+
+          grid.querySelectorAll("[data-filter]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.config.filter = btn.dataset.filter;
+              this.onConfigChanged();
+              this.renderFilters();
+            });
+          });
+        },
+        syncFormInputs() {
+          const cfg = state.config;
+          document.getElementById("captionInput").value = cfg.caption || "";
+          document.getElementById("fontSelect").value = cfg.font || "rounded";
+          document.getElementById("showDateToggle").checked = Boolean(cfg.showDate);
+          document.getElementById("brightnessSlider").value = cfg.brightness;
+          document.getElementById("brightnessVal").textContent = `${cfg.brightness}%`;
+          document.getElementById("contrastSlider").value = cfg.contrast;
+          document.getElementById("contrastSliderVal").textContent = `${cfg.contrast}%`;
+          document.getElementById("customCountdownInput").value = cfg.countdown;
+          document.getElementById("recordPreShotToggle").checked = Boolean(cfg.recordPreShot);
+          document.getElementById("recordDurationRow").classList.toggle("hidden", !cfg.recordPreShot);
+          document.getElementById("mirrorToggleSetup").checked = Boolean(cfg.mirror);
+          document.getElementById("soundToggleSetup").checked = Boolean(cfg.sound);
+          document.getElementById("customFrameModeSelect").value = cfg.customPngMode || "full";
+
+          document.querySelectorAll("#countdownChips .chip-btn").forEach((b) => {
+            b.classList.toggle("selected", Number(b.dataset.sec) === Number(cfg.countdown));
+          });
+          document.querySelectorAll("#intervalChips .chip-btn").forEach((b) => {
+            b.classList.toggle("selected", Number(b.dataset.sec) === Number(cfg.interval));
+          });
+          document.querySelectorAll("#recordDurationChips .chip-btn").forEach((b) => {
+            b.classList.toggle("selected", Number(b.dataset.recsec) === Number(cfg.recordDuration));
+          });
+        },
+        // Cập nhật xem trước WYSIWYG ở cả Bước 1 & Bước 2 (không gây nhấp nháy video)
+        lastSetupSlotKey: "",
+        renderWysiwygPreviews() {
+          const cfg = state.config;
+          const layout = this.getLayoutObj();
+          const darkBg = FilterEngine.isDarkColor(cfg.bgColor);
+          const textColor = darkBg ? "#FFF9F5" : "#2B2320";
+          const fontFam = CATALOG.fonts[cfg.font] || CATALOG.fonts.sans;
+          const cssFilter = FilterEngine.getCssFilter(cfg);
+          const tintCol = FilterEngine.getTintColor(cfg.filter);
+          const dateStr = cfg.showDate ? Composer.formatCurrentDateTime() : "";
+
+          // --- A. Xem trước ở Bước 1 ---
+          const box = document.getElementById("setupPreviewBox");
+          const slotsWrap = document.getElementById("setupPreviewSlots");
+          const isStrip = layout.id === "strip4";
+          const isFilm = cfg.frame === "film";
+          box.style.backgroundColor = cfg.bgColor;
+          box.style.padding = isFilm ? "14px 22px 14px" : "14px 14px 16px";
+          box.style.width = isStrip ? "170px" : layout.id === "row2" ? "330px" : "270px";
+
+          if (layout.id === "single" || layout.id === "strip4") {
+            slotsWrap.style.gridTemplateColumns = "1fr";
+          } else {
+            slotsWrap.style.gridTemplateColumns = "1fr 1fr";
+          }
+          slotsWrap.style.gap = "8px";
+
+          const slotKey = `${layout.id}|${Boolean(state.stream)}|${state.photos.map((p) => (p ? 1 : 0)).join("")}|${Boolean(state.customPngDataUrl)}|${cfg.customPngMode}`;
+          if (this.lastSetupSlotKey !== slotKey) {
+            this.lastSetupSlotKey = slotKey;
+            slotsWrap.innerHTML = Array.from({ length: layout.count }, (_, idx) => {
+              const cls = `wysiwyg-slot ${isStrip ? "strip-ratio" : ""}`;
+              const slotPngHtml =
+                state.customPngDataUrl && cfg.customPngMode === "slot"
+                  ? `<img src="${state.customPngDataUrl}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:4;" alt="" />`
+                  : "";
+              if (idx === 0 && state.stream) {
+                return `<div class="${cls}">
+                  <video id="setupPreviewVideo" autoplay playsinline muted></video>
+                  <div id="setupSlotTint" class="live-tint-overlay"></div>
+                  <div id="setupSlotGrain" class="live-grain-overlay"></div>
+                  ${slotPngHtml}
+                </div>`;
+              }
+              if (state.photos[idx]) {
+                return `<div class="${cls}">
+                  <img class="slot-sample" src="${state.photos[idx]}" alt="Ảnh ${idx + 1}" />
+                  ${slotPngHtml}
+                </div>`;
+              }
+              return `<div class="${cls}">
+                <div class="wysiwyg-slot-placeholder"><span>📷</span><span>Ảnh ${idx + 1}</span></div>
+                ${slotPngHtml}
+              </div>`;
+            }).join("");
+            this.syncPreviewVideos();
+          }
+
+          // Cập nhật filter, mirror, tint & grain trực tiếp mà không dựng lại thẻ <video>
+          const setupVid = document.getElementById("setupPreviewVideo");
+          if (setupVid) {
+            setupVid.style.filter = cssFilter;
+            setupVid.classList.toggle("mirror-active", Boolean(cfg.mirror));
+          }
+          const setupSlotTint = document.getElementById("setupSlotTint");
+          if (setupSlotTint) setupSlotTint.style.backgroundColor = tintCol;
+          const setupSlotGrain = document.getElementById("setupSlotGrain");
+          if (setupSlotGrain) setupSlotGrain.classList.toggle("active", cfg.filter === "grain");
+          slotsWrap.querySelectorAll("img.slot-sample").forEach((img) => {
+            img.style.filter = cssFilter;
+          });
+
+          const setupCaption = document.getElementById("setupCaptionPreview");
+          const setupDate = document.getElementById("setupDatePreview");
+          setupCaption.textContent = cfg.caption || "";
+          setupCaption.style.color = textColor;
+          setupCaption.style.fontFamily = fontFam;
+          setupDate.textContent = dateStr;
+          setupDate.style.color = textColor;
+          setupDate.style.fontFamily = fontFam;
+          document.getElementById("setupPreviewFooter").style.display = (cfg.caption || cfg.showDate) ? "block" : "none";
+
+          // Khung PNG trên preview Bước 1 (khi ở chế độ phủ toàn bộ dải ảnh)
+          const setupPng = document.getElementById("setupCustomPng");
+          if (state.customPngDataUrl && cfg.customPngMode === "full") {
+            setupPng.src = state.customPngDataUrl;
+            setupPng.classList.remove("hidden");
+          } else {
+            setupPng.classList.add("hidden");
+          }
+
+          // Vẽ vector trang trí khung lên canvas overlay ở Bước 1 (sau layout DOM)
+          requestAnimationFrame(() => {
+            const rect = box.getBoundingClientRect();
+            const dCanvas = document.getElementById("setupDecoCanvas");
+            if (rect.width > 0 && rect.height > 0) {
+              dCanvas.width = Math.round(rect.width * 2);
+              dCanvas.height = Math.round(rect.height * 2);
+              const dCtx = dCanvas.getContext("2d");
+              dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+              const boxRect = box.getBoundingClientRect();
+              const slotRects = Array.from(slotsWrap.children).map((el) => {
+                const r = el.getBoundingClientRect();
+                return {
+                  x: (r.left - boxRect.left) * 2,
+                  y: (r.top - boxRect.top) * 2,
+                  w: r.width * 2,
+                  h: r.height * 2
+                };
+              });
+              FrameRenderer.drawDecorations(dCtx, cfg.frame, dCanvas.width, dCanvas.height, slotRects, cfg.bgColor);
+            }
+          });
+
+          // --- B. Xem trước camera trực tiếp ở Bước 2 (WYSIWYG) ---
+          const camMat = document.getElementById("cameraMat");
+          const camBox = document.getElementById("cameraVideoBox");
+          const camVideo = document.getElementById("cameraVideo");
+          camMat.style.backgroundColor = cfg.bgColor;
+          camMat.style.padding = isFilm ? "18px 34px 24px" : "18px 18px 24px";
+          camBox.classList.toggle("strip-ratio", isStrip);
+          camVideo.style.filter = cssFilter;
+          camVideo.classList.toggle("mirror-active", Boolean(cfg.mirror));
+          document.getElementById("liveGrainOverlay").classList.toggle("active", cfg.filter === "grain");
+          document.getElementById("liveTintOverlay").style.backgroundColor = tintCol;
+
+          const camCap = document.getElementById("cameraCaptionText");
+          const camDate = document.getElementById("cameraDateText");
+          camCap.textContent = cfg.caption || "";
+          camCap.style.color = textColor;
+          camCap.style.fontFamily = fontFam;
+          camDate.textContent = dateStr;
+          camDate.style.color = textColor;
+          camDate.style.fontFamily = fontFam;
+          document.getElementById("cameraCaptionBar").style.display = (cfg.caption || cfg.showDate) ? "block" : "none";
+
+          const camPng = document.getElementById("cameraCustomPng");
+          if (state.customPngDataUrl) {
+            camPng.src = state.customPngDataUrl;
+            camPng.classList.remove("hidden");
+          } else {
+            camPng.classList.add("hidden");
+          }
+
+          requestAnimationFrame(() => {
+            const cCanvas = document.getElementById("cameraDecoOverlay");
+            const vBox = camBox.getBoundingClientRect();
+            if (vBox.width > 0 && vBox.height > 0) {
+              cCanvas.width = Math.round(vBox.width * 2);
+              cCanvas.height = Math.round(vBox.height * 2);
+              const cCtx = cCanvas.getContext("2d");
+              cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+              FrameRenderer.drawDecorations(
+                cCtx,
+                cfg.frame,
+                cCanvas.width,
+                cCanvas.height,
+                [{ x: 16, y: 16, w: cCanvas.width - 32, h: cCanvas.height - 32 }],
+                cfg.bgColor
+              );
+            }
+          });
+        },
+        syncPreviewVideos() {
+          const v1 = document.getElementById("setupPreviewVideo");
+          const btn = document.getElementById("setupCamToggleBtn");
+          if (v1 && state.stream && v1.srcObject !== state.stream) {
+            v1.srcObject = state.stream;
+            v1.play().catch(() => {});
+          }
+          if (btn) {
+            btn.textContent = state.stream ? "📷 Camera đang bật" : "📷 Bật camera thử";
+          }
+        },
+        renderSlotsPanel() {
+          const layout = this.getLayoutObj();
+          const total = layout.count;
+          const filledCount = state.photos.filter(Boolean).length;
+          const grid = document.getElementById("capturedSlotsGrid");
+          const pill = document.getElementById("captureProgressPill");
+
+          const activeNum = state.activeTargetSlot !== null ? state.activeTargetSlot + 1 : filledCount;
+          pill.textContent = `Ảnh ${Math.min(activeNum, total)}/${total}`;
+
+          grid.innerHTML = Array.from({ length: total }, (_, i) => {
+            const src = state.photos[i];
+            const hasClip = Boolean(state.shotVideos[i] && state.shotVideos[i].url);
+            const isTarget = state.activeTargetSlot === i;
+            return `
+              <div class="captured-slot-card ${src ? "filled" : ""} ${isTarget ? "active-target" : ""}">
+                <span class="slot-badge">#${i + 1}</span>
+                ${hasClip ? `<span class="slot-video-badge" title="Có video quay trước khi chụp">🎬</span>` : ""}
+                ${
+                  src
+                    ? `<img src="${src}" style="filter:${FilterEngine.getCssFilter(state.config)};" alt="Ảnh ${i + 1}" />
+                       <button type="button" class="slot-retake-btn" data-retake-slot="${i}" ${state.isCapturing ? "disabled" : ""}>Chụp lại</button>`
+                    : `<span style="font-size:1.3rem;">🖼️</span><span style="font-size:0.75rem;color:var(--text-sub);font-weight:700;">Chưa chụp</span>`
+                }
+              </div>
+            `;
+          }).join("");
+
+          grid.querySelectorAll("[data-retake-slot]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const idx = Number(btn.dataset.retakeSlot);
+              CaptureController.startSession(idx);
+            });
+          });
+
+          const allReady = filledCount === total;
+          document.getElementById("goToResultBtn").disabled = !allReady || state.isCapturing;
+          document.getElementById("step3NavBtn").disabled = !allReady;
+        },
+        updateCameraButtons() {
+          const cfg = state.config;
+          document.getElementById("mirrorCameraBtn").textContent = `🪞 Gương: ${cfg.mirror ? "Bật" : "Tắt"}`;
+          document.getElementById("recordCameraBtn").textContent = `🎬 Quay trước: ${cfg.recordPreShot ? "Bật" : "Tắt"}`;
+          document.getElementById("soundCameraBtn").textContent = `🔊 Âm: ${cfg.sound ? "Bật" : "Tắt"}`;
+          const flipBtn = document.getElementById("flipCameraBtn");
+          flipBtn.disabled = !state.stream || state.isCapturing;
+          flipBtn.title = state.hasMultipleCameras
+            ? "Lật camera trước/sau"
+            : "Thử đổi camera trước/sau (nếu thiết bị có)";
+        },
+        updateCaptureControlsState() {
+          const busy = state.isCapturing;
+          document.getElementById("startCaptureBtn").classList.toggle("hidden", busy);
+          document.getElementById("retakeAllBtn").disabled = busy;
+          document.getElementById("backStep1Btn").disabled = busy;
+          document.getElementById("cancelSessionBtn").classList.toggle("hidden", !busy);
+          this.updateCameraButtons();
+        },
+        showCameraError(err) {
+          document.getElementById("cameraErrorTitle").textContent = err.title;
+          document.getElementById("cameraErrorDesc").textContent = err.desc;
+          document.getElementById("cameraErrorBox").classList.remove("hidden");
+          if (state.currentStep === 1) {
+            this.showToast(`${err.title}: ${err.desc}`);
+          }
+        },
+        hideCameraError() {
+          document.getElementById("cameraErrorBox").classList.add("hidden");
+        },
+        async goToStep(step) {
+          if (state.isCapturing) return;
+          const layout = this.getLayoutObj();
+          const allReady = state.photos.length === layout.count && state.photos.every(Boolean);
+          if (step === 3 && !allReady) {
+            this.showToast("Vui lòng chụp đủ số ảnh trước khi xem kết quả!");
+            return;
+          }
+
+          if (step !== 3) {
+            MotionComposer.stopPreview();
+          }
+
+          state.currentStep = step;
+          document.getElementById("step1View").classList.toggle("hidden", step !== 1);
+          document.getElementById("step2View").classList.toggle("hidden", step !== 2);
+          document.getElementById("step3View").classList.toggle("hidden", step !== 3);
+
+          document.querySelectorAll(".step-btn").forEach((b) => {
+            const s = Number(b.dataset.step);
+            b.classList.toggle("active", s === step);
+            b.classList.toggle("done", s < step || (s === 2 && allReady && step === 3));
+          });
+
+          if (step === 1) {
+            this.renderWysiwygPreviews();
+          } else if (step === 2) {
+            this.renderSlotsPanel();
+            this.renderWysiwygPreviews();
+            if (!state.stream && !state.cameraError) {
+              await CameraManager.init();
+            }
+          } else if (step === 3) {
+            await this.renderResultScreen();
+          }
+        },
+        async setResultMode(mode) {
+          state.resultMode = mode;
+          document.querySelectorAll(".result-mode-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.rmode === mode);
+          });
+          const imgEl = document.getElementById("resultPreviewImg");
+          const motionCanvas = document.getElementById("resultMotionCanvas");
+          if (mode === "video") {
+            imgEl.classList.add("hidden");
+            motionCanvas.classList.remove("hidden");
+            await MotionComposer.startPreview();
+          } else {
+            MotionComposer.stopPreview();
+            motionCanvas.classList.add("hidden");
+            imgEl.classList.remove("hidden");
+          }
+        },
+        showClipPlayer(idx) {
+          const clip = state.shotVideos[idx];
+          const wrap = document.getElementById("clipPlayerWrap");
+          if (!clip || !clip.url) {
+            wrap.classList.add("hidden");
+            return;
+          }
+          state.activeClipIndex = idx;
+          wrap.classList.remove("hidden");
+          const vid = document.getElementById("clipPlayerVideo");
+          vid.src = clip.url;
+          vid.style.filter = FilterEngine.getCssFilter(state.config);
+          vid.classList.toggle("mirror-active", Boolean(clip.mirrored));
+          document.getElementById("clipPlayerTitle").textContent = `Clip trước khi chụp tấm #${idx + 1}`;
+          vid.play().catch(() => {});
+        },
+        async renderResultScreen() {
+          const canvas = await Composer.renderFinal();
+          const imgEl = document.getElementById("resultPreviewImg");
+          imgEl.src = canvas.toDataURL("image/png");
+          document.getElementById("resultDimBadge").textContent = `Độ phân giải: ${canvas.width} × ${canvas.height} px`;
+
+          const hasClips = state.shotVideos.some((v) => v && v.url);
+          document.getElementById("resultModeTabs").classList.toggle("hidden", !hasClips);
+          document.getElementById("downloadMotionVideoBtn").classList.toggle("hidden", !hasClips);
+          document.getElementById("resultClipsSection").classList.toggle("hidden", !hasClips);
+          await this.setResultMode("photo");
+
+          if (hasClips) {
+            const clipsList = document.getElementById("resultClipsList");
+            clipsList.innerHTML = state.shotVideos.map((v, i) =>
+              v && v.url
+                ? `<button type="button" class="btn btn-soft btn-sm" data-clip-idx="${i}">▶ Clip #${i + 1}</button>`
+                : ""
+            ).join("");
+            clipsList.querySelectorAll("[data-clip-idx]").forEach((btn) => {
+              btn.addEventListener("click", () => this.showClipPlayer(Number(btn.dataset.clipIdx)));
+            });
+            const firstIdx = state.shotVideos.findIndex((v) => v && v.url);
+            if (firstIdx >= 0) this.showClipPlayer(firstIdx);
+          } else {
+            document.getElementById("clipPlayerWrap").classList.add("hidden");
+          }
+
+          // Nút chụp lại nhanh từng tấm ở Bước 3
+          const miniWrap = document.getElementById("resultRetakeMiniList");
+          const layout = this.getLayoutObj();
+          miniWrap.innerHTML = Array.from({ length: layout.count }, (_, i) => `
+            <button type="button" class="btn btn-soft btn-sm" data-result-retake="${i}">↻ Tấm ${i + 1}</button>
+          `).join("");
+
+          miniWrap.querySelectorAll("[data-result-retake]").forEach((b) => {
+            b.addEventListener("click", async () => {
+              const idx = Number(b.dataset.resultRetake);
+              await this.goToStep(2);
+              CaptureController.startSession(idx);
+            });
+          });
+        },
+        onConfigChanged() {
+          Storage.save(state.config);
+          this.syncFormInputs();
+          this.renderWysiwygPreviews();
+          this.updateCameraButtons();
+        }
+      };
+
+      /* =======================================================================
+         MODULE 10: XUẤT FILE (TẢI PNG/JPG & CHIA SẺ WEB SHARE API)
+         ======================================================================= */
+      const ExportManager = {
+        download(format) {
+          if (!state.finalCanvas) return;
+          const mime = format === "jpg" ? "image/jpeg" : "image/png";
+          const ext = format === "jpg" ? "jpg" : "png";
+          const quality = format === "jpg" ? 0.94 : 1.0;
+          const dataUrl = state.finalCanvas.toDataURL(mime, quality);
+          const a = document.createElement("a");
+          const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+          a.href = dataUrl;
+          a.download = `photobooth-${stamp}.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          UI.showToast(`Đã tải xuống ảnh ${ext.toUpperCase()}!`);
+        },
+        async share() {
+          if (!state.finalCanvas) return;
+          if (!navigator.share) {
+            UI.showToast("Trình duyệt không hỗ trợ Web Share. Hãy nhấn Tải xuống!");
+            return;
+          }
+          try {
+            const blob = await new Promise((res) => state.finalCanvas.toBlob(res, "image/png"));
+            const file = new File([blob], "photobooth.png", { type: "image/png" });
+            if (navigator.canShare && !navigator.canShare({ files: [file] })) {
+              UI.showToast("Thiết bị không hỗ trợ chia sẻ tệp ảnh trực tiếp. Hãy tải về nhé!");
+              return;
+            }
+            await navigator.share({
+              title: "Ảnh Photobooth của mình",
+              text: state.config.caption || "Chụp từ Photobooth của Dừa",
+              files: [file]
+            });
+          } catch (err) {
+            if (err.name !== "AbortError") {
+              UI.showToast("Không thể chia sẻ trực tiếp, bạn hãy tải ảnh xuống nhé!");
+            }
+          }
+        }
+      };
+
+      /* =======================================================================
+         MODULE 11: KHỞI TẠO SỰ KIỆN & PHÍM TẮT TOÀN CỤC
+         ======================================================================= */
+      function bindEvents() {
+        // Điều hướng stepper
+        document.querySelectorAll(".step-btn").forEach((btn) => {
+          btn.addEventListener("click", () => UI.goToStep(Number(btn.dataset.step)));
+        });
+
+        // Tabs cài đặt Bước 1
+        document.querySelectorAll(".tab-pill").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            document.querySelectorAll(".tab-pill").forEach((t) => t.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+            tab.classList.add("active");
+            document.getElementById(`tab-${tab.dataset.tab}`).classList.remove("hidden");
+          });
+        });
+
+        // Bật camera xem trước ở Bước 1
+        document.getElementById("setupCamToggleBtn").addEventListener("click", async () => {
+          if (!state.stream) {
+            const ok = await CameraManager.init();
+            if (ok) UI.renderWysiwygPreviews();
+          } else {
+            UI.showToast("Camera đang hoạt động!");
+          }
+        });
+
+        document.getElementById("goToCaptureBtn").addEventListener("click", () => UI.goToStep(2));
+
+        // Chú thích, font, ngày giờ
+        document.getElementById("captionInput").addEventListener("input", (e) => {
+          state.config.caption = e.target.value;
+          UI.onConfigChanged();
+        });
+        document.getElementById("fontSelect").addEventListener("change", (e) => {
+          state.config.font = e.target.value;
+          UI.onConfigChanged();
+        });
+        document.getElementById("showDateToggle").addEventListener("change", (e) => {
+          state.config.showDate = e.target.checked;
+          UI.onConfigChanged();
+        });
+
+        // Tải lên khung PNG trong suốt
+        document.getElementById("customFrameInput").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            try {
+              const img = await Composer.loadImage(ev.target.result);
+              state.customPngImg = img;
+              state.customPngDataUrl = ev.target.result;
+              document.getElementById("clearCustomFrameBtn").classList.remove("hidden");
+              document.getElementById("customFrameModeSelect").classList.remove("hidden");
+              document.getElementById("customFrameStatus").textContent = `Đã tải khung: ${file.name}`;
+              UI.renderWysiwygPreviews();
+              UI.showToast("Đã áp dụng khung PNG tùy chỉnh!");
+            } catch {
+              UI.showToast("Tệp ảnh không hợp lệ!");
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById("clearCustomFrameBtn").addEventListener("click", () => {
+          state.customPngImg = null;
+          state.customPngDataUrl = null;
+          document.getElementById("customFrameInput").value = "";
+          document.getElementById("clearCustomFrameBtn").classList.add("hidden");
+          document.getElementById("customFrameModeSelect").classList.add("hidden");
+          document.getElementById("customFrameStatus").textContent = "Hỗ trợ file PNG có nền trong suốt để ghép đè lên khung ảnh.";
+          UI.renderWysiwygPreviews();
+        });
+
+        document.getElementById("customFrameModeSelect").addEventListener("change", (e) => {
+          state.config.customPngMode = e.target.value;
+          UI.onConfigChanged();
+        });
+
+        // Độ sáng & độ tương phản
+        document.getElementById("brightnessSlider").addEventListener("input", (e) => {
+          state.config.brightness = Number(e.target.value);
+          UI.onConfigChanged();
+        });
+        document.getElementById("contrastSlider").addEventListener("input", (e) => {
+          state.config.contrast = Number(e.target.value);
+          UI.onConfigChanged();
+        });
+        document.getElementById("resetToneBtn").addEventListener("click", () => {
+          state.config.brightness = 100;
+          state.config.contrast = 100;
+          UI.onConfigChanged();
+        });
+
+        // Thời gian đếm ngược & khoảng nghỉ
+        document.querySelectorAll("#countdownChips .chip-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.config.countdown = Number(btn.dataset.sec);
+            UI.onConfigChanged();
+          });
+        });
+        document.getElementById("customCountdownInput").addEventListener("change", (e) => {
+          let val = parseInt(e.target.value, 10);
+          if (isNaN(val)) val = 3;
+          val = Math.max(1, Math.min(30, val));
+          state.config.countdown = val;
+          UI.onConfigChanged();
+        });
+        document.querySelectorAll("#intervalChips .chip-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.config.interval = Number(btn.dataset.sec);
+            UI.onConfigChanged();
+          });
+        });
+
+        // Quay video trước khi chụp, gương & âm thanh ở Bước 1 và Bước 2
+        document.getElementById("recordPreShotToggle").addEventListener("change", (e) => {
+          state.config.recordPreShot = e.target.checked;
+          UI.onConfigChanged();
+        });
+        document.querySelectorAll("#recordDurationChips .chip-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.config.recordDuration = Number(btn.dataset.recsec);
+            UI.onConfigChanged();
+          });
+        });
+        document.getElementById("recordCameraBtn").addEventListener("click", () => {
+          state.config.recordPreShot = !state.config.recordPreShot;
+          UI.onConfigChanged();
+        });
+        document.getElementById("mirrorToggleSetup").addEventListener("change", (e) => {
+          state.config.mirror = e.target.checked;
+          UI.onConfigChanged();
+        });
+        document.getElementById("soundToggleSetup").addEventListener("change", (e) => {
+          state.config.sound = e.target.checked;
+          UI.onConfigChanged();
+        });
+        document.getElementById("mirrorCameraBtn").addEventListener("click", () => {
+          state.config.mirror = !state.config.mirror;
+          UI.onConfigChanged();
+        });
+        document.getElementById("soundCameraBtn").addEventListener("click", () => {
+          state.config.sound = !state.config.sound;
+          UI.onConfigChanged();
+        });
+
+        // Nút camera & chụp ảnh ở Bước 2
+        document.getElementById("backStep1Btn").addEventListener("click", () => UI.goToStep(1));
+        document.getElementById("backToSetupFromErrBtn").addEventListener("click", () => UI.goToStep(1));
+        document.getElementById("retryCameraBtn").addEventListener("click", () => CameraManager.init());
+        document.getElementById("flipCameraBtn").addEventListener("click", () => CameraManager.flip());
+        document.getElementById("startCaptureBtn").addEventListener("click", () => CaptureController.startSession());
+        document.getElementById("retakeAllBtn").addEventListener("click", () => {
+          state.photos = [];
+          clearShotVideos();
+          UI.renderSlotsPanel();
+          CaptureController.startSession();
+        });
+        document.getElementById("cancelSessionBtn").addEventListener("click", () => CaptureController.cancel());
+        document.getElementById("goToResultBtn").addEventListener("click", () => UI.goToStep(3));
+
+        // Toàn màn hình sân khấu camera
+        const stageCard = document.getElementById("cameraStageCard");
+        document.getElementById("fullscreenBtn").addEventListener("click", async () => {
+          try {
+            if (!document.fullscreenElement) {
+              await stageCard.requestFullscreen();
+              stageCard.classList.add("is-fullscreen");
+            } else {
+              await document.exitFullscreen();
+              stageCard.classList.remove("is-fullscreen");
+            }
+          } catch {
+            UI.showToast("Trình duyệt không hỗ trợ chế độ toàn màn hình.");
+          }
+        });
+        document.addEventListener("fullscreenchange", () => {
+          if (!document.fullscreenElement) stageCard.classList.remove("is-fullscreen");
+        });
+
+        // Nút ở Bước 3
+        document.querySelectorAll(".result-mode-btn").forEach((btn) => {
+          btn.addEventListener("click", () => UI.setResultMode(btn.dataset.rmode));
+        });
+        document.getElementById("downloadPngBtn").addEventListener("click", () => ExportManager.download("png"));
+        document.getElementById("downloadJpgBtn").addEventListener("click", () => ExportManager.download("jpg"));
+        document.getElementById("downloadMotionVideoBtn").addEventListener("click", () => MotionComposer.exportCombinedVideo());
+        document.getElementById("downloadSingleClipBtn").addEventListener("click", () => {
+          const clip = state.shotVideos[state.activeClipIndex];
+          if (!clip || !clip.url) return;
+          const ext = VideoRecorder.getExt(clip.mimeType);
+          const a = document.createElement("a");
+          a.href = clip.url;
+          a.download = `photobooth-clip-${state.activeClipIndex + 1}.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          UI.showToast(`Đã tải Clip #${state.activeClipIndex + 1}!`);
+        });
+        document.getElementById("shareBtn").addEventListener("click", () => ExportManager.share());
+        document.getElementById("retakeFromResultBtn").addEventListener("click", async () => {
+          state.photos = [];
+          clearShotVideos();
+          await UI.goToStep(2);
+          CaptureController.startSession();
+        });
+        document.getElementById("editStyleFromResultBtn").addEventListener("click", () => UI.goToStep(1));
+        document.getElementById("newSessionBtn").addEventListener("click", () => {
+          state.photos = [];
+          clearShotVideos();
+          UI.renderSlotsPanel();
+          UI.goToStep(1);
+          UI.showToast("Sẵn sàng cho lượt chụp mới!");
+        });
+
+        // Phím tắt Space (Chụp) & R (Chụp lại)
+        document.addEventListener("keydown", async (e) => {
+          const activeTag = document.activeElement ? document.activeElement.tagName : "";
+          if (["INPUT", "TEXTAREA", "SELECT"].includes(activeTag)) return;
+
+          if (e.code === "Space") {
+            e.preventDefault();
+            if (state.currentStep === 1) {
+              await UI.goToStep(2);
+              CaptureController.startSession();
+            } else if (state.currentStep === 2 && !state.isCapturing) {
+              CaptureController.startSession();
+            }
+          } else if (e.key === "r" || e.key === "R") {
+            if (state.currentStep === 2 && !state.isCapturing) {
+              state.photos = [];
+              clearShotVideos();
+              UI.renderSlotsPanel();
+              CaptureController.startSession();
+            } else if (state.currentStep === 3) {
+              state.photos = [];
+              clearShotVideos();
+              await UI.goToStep(2);
+              CaptureController.startSession();
+            }
+          }
+        });
+
+        window.addEventListener("resize", () => UI.renderWysiwygPreviews());
+      }
+
+      /* Khởi động ứng dụng */
+      function initApp() {
+        UI.renderLayoutCards();
+        UI.renderFrameCards();
+        UI.renderColorPalette();
+        UI.renderFilters();
+        UI.syncFormInputs();
+        UI.renderSlotsPanel();
+        UI.renderWysiwygPreviews();
+        UI.updateCameraButtons();
+        bindEvents();
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>
+
