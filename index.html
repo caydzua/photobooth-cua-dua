@@ -1309,9 +1309,46 @@
       background: #dceffc;
     }
     .btn-outline {
-      border-color: #bdd8ec;
+      border: 1px solid #bdd8ec;
     }
-</style></head>
+    .btn-outline:hover:not(:disabled) {
+      background: #f3f9fe;
+      border-color: #1769aa;
+      color: #1769aa;
+    }
+    .camera-more {
+      position: relative;
+    }
+    .camera-more > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+    .camera-more > summary::-webkit-details-marker {
+      display: none;
+    }
+    .camera-more-menu {
+      position: absolute;
+      z-index: 30;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 190px;
+      display: grid;
+      gap: 7px;
+      padding: 10px;
+      background: #ffffff;
+      border: 1px solid #cfe4f4;
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+    }
+    .camera-more:not([open]) .camera-more-menu {
+      display: none;
+    }
+    .camera-more-menu .btn {
+      width: 100%;
+      justify-content: flex-start;
+    }
+</style>
+</head>
 <body>
   <!-- Hiệu ứng flash trắng toàn màn hình khi chụp -->
   <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
@@ -1592,16 +1629,21 @@
         <div class="camera-controls-bar">
           <div class="camera-tools-group">
             <button type="button" id="backStep1Btn" class="btn btn-soft btn-sm">← Cài đặt</button>
-            <button type="button" id="flipCameraBtn" class="btn btn-outline btn-sm" title="Đổi camera trước/sau">🔄 Lật camera</button>
-            <button type="button" id="mirrorCameraBtn" class="btn btn-outline btn-sm">🪞 Gương: Bật</button>
-            <button type="button" id="recordCameraBtn" class="btn btn-outline btn-sm">🎬 Quay trước: Bật</button>
-            <button type="button" id="soundCameraBtn" class="btn btn-outline btn-sm">🔊 Âm: Bật</button>
-            <button type="button" id="fullscreenBtn" class="btn btn-outline btn-sm">⛶ Toàn màn hình</button>
+            <details class="camera-more">
+              <summary class="btn btn-outline btn-sm">⚙️ Tuỳ chọn</summary>
+              <div class="camera-more-menu">
+                <button type="button" id="flipCameraBtn" class="btn btn-outline btn-sm" title="Đổi camera trước/sau">🔄 Lật camera</button>
+                <button type="button" id="mirrorCameraBtn" class="btn btn-outline btn-sm">🪞 Gương: Bật</button>
+                <button type="button" id="recordCameraBtn" class="btn btn-outline btn-sm">🎬 Quay trước: Bật</button>
+                <button type="button" id="soundCameraBtn" class="btn btn-outline btn-sm">🔊 Âm: Bật</button>
+                <button type="button" id="fullscreenBtn" class="btn btn-outline btn-sm">⛶ Toàn màn hình</button>
+              </div>
+            </details>
           </div>
 
           <div class="camera-tools-group">
             <button type="button" id="cancelSessionBtn" class="btn btn-danger-soft hidden">⏹️ Dừng chụp</button>
-            <button type="button" id="retakeAllBtn" class="btn btn-soft">↻ Chụp lại tất cả <span class="kbd">R</span></button>
+            <button type="button" id="retakeAllBtn" class="btn btn-soft hidden">↻ Chụp lại tất cả <span class="kbd">R</span></button>
             <button type="button" id="startCaptureBtn" class="btn btn-primary" style="min-width: 190px;">
               📸 Bắt đầu chụp <span class="kbd">Space</span>
             </button>
@@ -3353,6 +3395,7 @@
           const layout = this.getLayoutObj();
           const total = layout.count;
           const filledCount = state.photos.filter(Boolean).length;
+          document.getElementById("retakeAllBtn").classList.toggle("hidden", filledCount === 0);
           const grid = document.getElementById("capturedSlotsGrid");
           const pill = document.getElementById("captureProgressPill");
 
