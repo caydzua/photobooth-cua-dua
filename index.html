@@ -1347,6 +1347,25 @@
       width: 100%;
       justify-content: flex-start;
     }
+    .camera-zoom-control {
+      padding: 9px 11px 6px;
+      background: #f1f8fd;
+      border: 1px solid #d5e8f5;
+      border-radius: 10px;
+    }
+    .camera-zoom-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    #cameraZoomSlider {
+      width: 100%;
+      margin: 8px 0 2px;
+      accent-color: var(--accent);
+    }
 </style>
 </head>
 <body>
@@ -1637,6 +1656,14 @@
                 <button type="button" id="recordCameraBtn" class="btn btn-outline btn-sm">🎬 Quay trước: Bật</button>
                 <button type="button" id="soundCameraBtn" class="btn btn-outline btn-sm">🔊 Âm: Bật</button>
                 <button type="button" id="fullscreenBtn" class="btn btn-outline btn-sm">⛶ Toàn màn hình</button>
+                <div id="cameraZoomControl" class="camera-zoom-control hidden">
+                  <div class="camera-zoom-head">
+                    <label for="cameraZoomSlider">🔎 Mức zoom</label>
+                    <output id="cameraZoomValue" for="cameraZoomSlider">1×</output>
+                  </div>
+                  <input id="cameraZoomSlider" type="range" min="1" max="3" step="0.1" value="1" />
+                </div>
+                <button type="button" id="cameraFlashBtn" class="btn btn-outline btn-sm hidden" aria-pressed="false">⚡ Đèn flash: Tắt</button>
               </div>
             </details>
           </div>
@@ -1842,6 +1869,9 @@
         stream: null,
         facingMode: "user",
         hasMultipleCameras: false,
+        cameraZoomMode: "digital",
+        cameraZoomValue: 1,
+        cameraTorchOn: false,
         cameraError: null,
         isCapturing: false,
         cancelRequested: false,
@@ -2422,6 +2452,104 @@
             state.stream.getTracks().forEach((t) => t.stop());
             state.stream = null;
           }
+          state.cameraTorchOn = false;
+          state.cameraZoomValue = 1;
+          state.cameraZoomMode = "digital";
+          this.refreshControls();
+        },
+        refreshControls() {
+          const track = state.stream && state.stream.getVideoTracks()[0];
+          const zoomControl = document.getElementById("cameraZoomControl");
+          const zoomSlider = document.getElementById("cameraZoomSlider");
+          const zoomValue = document.getElementById("cameraZoomValue");
+          const flashBtn = document.getElementById("cameraFlashBtn");
+
+          if (!track) {
+            zoomControl.classList.add("hidden");
+            flashBtn.classList.add("hidden");
+            this.applyPreviewZoom();
+            return;
+          }
+
+          let capabilities = {};
+          let settings = {};
+          try {
+            capabilities = track.getCapabilities ? track.getCapabilities() : {};
+            settings = track.getSettings ? track.getSettings() : {};
+          } catch {
+            capabilities = {};
+            settings = {};
+          }
+
+          const zoomRange = capabilities.zoom;
+          const nativeZoom = zoomRange && Number.isFinite(Number(zoomRange.min)) && Number.isFinite(Number(zoomRange.max)) && Number(zoomRange.max) > Number(zoomRange.min);
+          state.cameraZoomMode = nativeZoom ? "hardware" : "digital";
+          zoomSlider.min = nativeZoom ? String(zoomRange.min) : "1";
+          zoomSlider.max = nativeZoom ? String(zoomRange.max) : "3";
+          zoomSlider.step = nativeZoom && Number(zoomRange.step) > 0 ? String(zoomRange.step) : "0.1";
+
+          if (nativeZoom && Number.isFinite(Number(settings.zoom))) {
+            state.cameraZoomValue = Number(settings.zoom);
+          } else {
+            state.cameraZoomValue = Math.min(3, Math.max(1, state.cameraZoomValue));
+          }
+          zoomSlider.value = String(state.cameraZoomValue);
+          zoomValue.textContent = `${Number(state.cameraZoomValue).toFixed(1)}×`;
+          zoomControl.classList.remove("hidden");
+          this.applyPreviewZoom();
+
+          const hasTorch = capabilities.torch === true && typeof track.applyConstraints === "function";
+          flashBtn.classList.toggle("hidden", !hasTorch);
+          flashBtn.textContent = `⚡ Đèn flash: ${state.cameraTorchOn ? "Bật" : "Tắt"}`;
+          flashBtn.setAttribute("aria-pressed", String(state.cameraTorchOn));
+          if (!hasTorch) state.cameraTorchOn = false;
+        },
+        applyPreviewZoom() {
+          const scale = state.cameraZoomMode === "digital" ? state.cameraZoomValue : 1;
+          [document.getElementById("cameraVideo"), document.getElementById("setupPreviewVideo")].forEach((video) => {
+            if (!video) return;
+            video.style.transform = `${video.classList.contains("mirror-active") ? "scaleX(-1) " : ""}scale(${scale})`;
+          });
+        },
+        async setZoom(value) {
+          const track = state.stream && state.stream.getVideoTracks()[0];
+          if (!track) return;
+          const slider = document.getElementById("cameraZoomSlider");
+          const nextValue = Math.min(Number(slider.max), Math.max(Number(slider.min), Number(value)));
+          state.cameraZoomValue = nextValue;
+          document.getElementById("cameraZoomValue").textContent = `${nextValue.toFixed(1)}×`;
+
+          if (state.cameraZoomMode === "hardware") {
+            try {
+              await track.applyConstraints({ advanced: [{ zoom: nextValue }] });
+            } catch {
+              state.cameraZoomMode = "digital";
+              slider.min = "1";
+              slider.max = "3";
+              slider.step = "0.1";
+              state.cameraZoomValue = Math.min(3, Math.max(1, nextValue));
+              slider.value = String(state.cameraZoomValue);
+              document.getElementById("cameraZoomValue").textContent = `${state.cameraZoomValue.toFixed(1)}×`;
+              this.applyPreviewZoom();
+              UI.showToast("Camera không hỗ trợ zoom phần cứng; đang dùng zoom kỹ thuật số.");
+            }
+          } else {
+            this.applyPreviewZoom();
+          }
+        },
+        async setTorch(enabled) {
+          const track = state.stream && state.stream.getVideoTracks()[0];
+          if (!track || typeof track.applyConstraints !== "function") return;
+          try {
+            await track.applyConstraints({ advanced: [{ torch: Boolean(enabled) }] });
+            state.cameraTorchOn = Boolean(enabled);
+            this.refreshControls();
+          } catch {
+            if (enabled) UI.showToast("Không thể bật đèn flash trên camera này.");
+          }
+        },
+        async toggleTorch() {
+          await this.setTorch(!state.cameraTorchOn);
         },
         async flip() {
           const nextMode = state.facingMode === "user" ? "environment" : "user";
@@ -2435,11 +2563,16 @@
           off.width = video.videoWidth;
           off.height = video.videoHeight;
           const ctx = off.getContext("2d");
+          const zoom = state.cameraZoomMode === "digital" ? state.cameraZoomValue : 1;
+          const sourceWidth = video.videoWidth / zoom;
+          const sourceHeight = video.videoHeight / zoom;
+          const sourceX = (video.videoWidth - sourceWidth) / 2;
+          const sourceY = (video.videoHeight - sourceHeight) / 2;
           if (state.config.mirror) {
             ctx.translate(off.width, 0);
             ctx.scale(-1, 1);
           }
-          ctx.drawImage(video, 0, 0, off.width, off.height);
+          ctx.drawImage(video, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, off.width, off.height);
           return off.toDataURL("image/png");
         }
       };
@@ -3280,6 +3413,7 @@
           if (setupVid) {
             setupVid.style.filter = cssFilter;
             setupVid.classList.toggle("mirror-active", Boolean(cfg.mirror));
+            CameraManager.applyPreviewZoom();
           }
           const setupSlotTint = document.getElementById("setupSlotTint");
           if (setupSlotTint) setupSlotTint.style.backgroundColor = tintCol;
@@ -3340,6 +3474,7 @@
           camBox.classList.toggle("strip-ratio", isStrip);
           camVideo.style.filter = cssFilter;
           camVideo.classList.toggle("mirror-active", Boolean(cfg.mirror));
+          CameraManager.applyPreviewZoom();
           document.getElementById("liveGrainOverlay").classList.toggle("active", cfg.filter === "grain");
           document.getElementById("liveTintOverlay").style.backgroundColor = tintCol;
 
@@ -3436,6 +3571,7 @@
           document.getElementById("mirrorCameraBtn").textContent = `🪞 Gương: ${cfg.mirror ? "Bật" : "Tắt"}`;
           document.getElementById("recordCameraBtn").textContent = `🎬 Quay trước: ${cfg.recordPreShot ? "Bật" : "Tắt"}`;
           document.getElementById("soundCameraBtn").textContent = `🔊 Âm: ${cfg.sound ? "Bật" : "Tắt"}`;
+          CameraManager.refreshControls();
           const flipBtn = document.getElementById("flipCameraBtn");
           flipBtn.disabled = !state.stream || state.isCapturing;
           flipBtn.title = state.hasMultipleCameras
@@ -3463,6 +3599,7 @@
         },
         async goToStep(step) {
           if (state.isCapturing) return;
+          if (step !== 2 && state.cameraTorchOn) await CameraManager.setTorch(false);
           const layout = this.getLayoutObj();
           const allReady = state.photos.length === layout.count && state.photos.every(Boolean);
           if (step === 3 && !allReady) {
@@ -3781,6 +3918,11 @@
         document.getElementById("backToSetupFromErrBtn").addEventListener("click", () => UI.goToStep(1));
         document.getElementById("retryCameraBtn").addEventListener("click", () => CameraManager.init());
         document.getElementById("flipCameraBtn").addEventListener("click", () => CameraManager.flip());
+        document.getElementById("cameraZoomSlider").addEventListener("input", (e) => {
+          document.getElementById("cameraZoomValue").textContent = `${Number(e.target.value).toFixed(1)}×`;
+        });
+        document.getElementById("cameraZoomSlider").addEventListener("change", (e) => CameraManager.setZoom(Number(e.target.value)));
+        document.getElementById("cameraFlashBtn").addEventListener("click", () => CameraManager.toggleTorch());
         document.getElementById("startCaptureBtn").addEventListener("click", () => CaptureController.startSession());
         document.getElementById("retakeAllBtn").addEventListener("click", () => {
           state.photos = [];
