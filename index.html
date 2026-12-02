@@ -2387,17 +2387,12 @@
           }
 
           try {
-            const constraints = {
-              audio: false,
-              video: {
-                facingMode: { ideal: preferredFacing },
-                width: { ideal: 1920 },
-                height: { ideal: 1080 }
-              }
-            };
-            const stream = await navigator.mediaDevices.getUserMedia(constraints);
+            const stream = await this.requestStream(preferredFacing);
             state.stream = stream;
-            state.facingMode = preferredFacing;
+            const videoTrack = stream.getVideoTracks()[0];
+            const cameraSettings = videoTrack && videoTrack.getSettings ? videoTrack.getSettings() : {};
+            state.facingMode = cameraSettings.facingMode || preferredFacing;
+            if (videoTrack) await this.optimizeTrack(videoTrack);
 
             // Kiểm tra số lượng camera để bật/tắt nút lật camera
             try {
@@ -2421,30 +2416,70 @@
             if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
               title = "Bạn đã từ chối quyền Camera";
               desc = "Vui lòng nhấn vào biểu tượng ổ khóa / camera trên thanh địa chỉ trình duyệt để cấp quyền Camera, sau đó bấm Thử cấp quyền lại.";
-            } else if (err.name === "NotFoundError" || err.name === "DevicesNotFoundError") {
-              title = "Không tìm thấy thiết bị Camera";
-              desc = "Thiết bị của bạn chưa kết nối webcam hoặc không có camera khả dụng.";
             } else if (err.name === "NotReadableError" || err.name === "TrackStartError") {
               title = "Camera đang được sử dụng";
               desc = "Một ứng dụng khác (Zoom, Meet, OBS...) đang chiếm quyền camera. Hãy tắt ứng dụng đó và thử lại.";
-            } else if (err.name === "OverconstrainedError") {
-              // Thử lại với cấu hình cơ bản nhất
-              try {
-                const fallbackStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-                state.stream = fallbackStream;
-                const video = document.getElementById("cameraVideo");
-                video.srcObject = fallbackStream;
-                await video.play();
-                UI.syncPreviewVideos();
-                UI.updateCameraButtons();
-                return true;
-              } catch {
-                desc = "Camera không đáp ứng được độ phân giải yêu cầu.";
-              }
+            } else if (err.name === "OverconstrainedError" || err.name === "NotFoundError" || err.name === "DevicesNotFoundError") {
+              title = preferredFacing === "user" ? "Không mở được camera trước" : "Không mở được camera sau";
+              desc = "Không tìm thấy camera phù hợp trên thiết bị. Hãy thử lật camera hoặc kiểm tra lại camera đang dùng.";
             }
             state.cameraError = { title, desc };
             UI.showCameraError(state.cameraError);
             return false;
+          }
+        },
+        async requestStream(preferredFacing) {
+          const resolution = (width, height) => ({
+            audio: false,
+            video: {
+              facingMode: { ideal: preferredFacing },
+              width: { ideal: width },
+              height: { ideal: height },
+              frameRate: { ideal: 30, max: 30 }
+            }
+          });
+          const profiles = [
+            {
+              audio: false,
+              video: {
+                facingMode: { exact: preferredFacing },
+                width: { ideal: 1920 },
+                height: { ideal: 1440 },
+                aspectRatio: { ideal: 4 / 3 },
+                frameRate: { ideal: 30, max: 30 }
+              }
+            },
+            resolution(1920, 1440),
+            resolution(1280, 960),
+            { audio: false, video: { facingMode: { ideal: preferredFacing } } }
+          ];
+          let lastError = null;
+          for (const profile of profiles) {
+            try {
+              return await navigator.mediaDevices.getUserMedia(profile);
+            } catch (err) {
+              lastError = err;
+              if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError" || err.name === "NotReadableError" || err.name === "TrackStartError") {
+                throw err;
+              }
+            }
+          }
+          throw lastError || new Error("Không tìm thấy camera phù hợp.");
+        },
+        async optimizeTrack(track) {
+          try {
+            const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+            const continuousModes = {};
+            ["focusMode", "exposureMode", "whiteBalanceMode"].forEach((name) => {
+              if (Array.isArray(capabilities[name]) && capabilities[name].includes("continuous")) {
+                continuousModes[name] = "continuous";
+              }
+            });
+            if (Object.keys(continuousModes).length) {
+              await track.applyConstraints({ advanced: [continuousModes] });
+            }
+          } catch {
+            // Tiếp tục dùng camera nếu thiết bị không hỗ trợ các chế độ tự động này.
           }
         },
         stop() {
