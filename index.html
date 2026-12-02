@@ -819,8 +819,7 @@
       aspect-ratio: 3 / 2;
     }
 
-    .camera-video-box.custom-frame-active {
-      background: transparent;
+    .camera-video-box.multi-slot-active {
       border-radius: 0;
     }
 
@@ -3784,9 +3783,10 @@
           const camVideo = document.getElementById("cameraVideo");
           camMat.style.backgroundColor = cfg.bgColor;
           const customCameraFrame = Boolean(customFullSpec);
+          const cameraFrameSpec = Composer.getLayoutSpec(layout.id, cfg);
           const customCameraSlots = document.getElementById("cameraCustomSlots");
-          if (customCameraFrame) {
-            const frameRatio = customFullSpec.width / customFullSpec.height;
+          if (cameraFrameSpec) {
+            const frameRatio = cameraFrameSpec.width / cameraFrameSpec.height;
             const availableWidth = Math.max(180, Math.min(660, camMat.parentElement.clientWidth - 36));
             const maxHeight = Math.max(220, window.innerHeight * 0.66);
             const cameraWidth = Math.min(availableWidth, maxHeight * frameRatio);
@@ -3795,14 +3795,15 @@
             camMat.style.padding = "0";
             camMat.style.borderRadius = "0";
             camMat.style.boxShadow = "none";
-            camMat.style.backgroundColor = "transparent";
+            camMat.style.backgroundColor = customCameraFrame ? "transparent" : cfg.bgColor;
             camBox.style.height = `${cameraHeight}px`;
-            camBox.style.aspectRatio = `${customFullSpec.width} / ${customFullSpec.height}`;
-            camBox.classList.add("custom-frame-active");
+            camBox.style.aspectRatio = `${cameraFrameSpec.width} / ${cameraFrameSpec.height}`;
+            camBox.style.backgroundColor = customCameraFrame ? "transparent" : cfg.bgColor;
+            camBox.classList.add("multi-slot-active");
             camBox.classList.remove("strip-ratio");
             camVideo.style.opacity = "0";
-            customCameraSlots.innerHTML = customFullSpec.slots.map((slot, idx) => {
-              const style = `left:${(slot.x / customFullSpec.width) * 100}%;top:${(slot.y / customFullSpec.height) * 100}%;width:${(slot.w / customFullSpec.width) * 100}%;height:${(slot.h / customFullSpec.height) * 100}%;`;
+            customCameraSlots.innerHTML = cameraFrameSpec.slots.map((slot, idx) => {
+              const style = `left:${(slot.x / cameraFrameSpec.width) * 100}%;top:${(slot.y / cameraFrameSpec.height) * 100}%;width:${(slot.w / cameraFrameSpec.width) * 100}%;height:${(slot.h / cameraFrameSpec.height) * 100}%;`;
               const src = state.photos[idx];
               const isTarget = state.activeTargetSlot === idx;
               if (src && !isTarget) {
@@ -3833,7 +3834,8 @@
             camMat.style.backgroundColor = cfg.bgColor;
             camBox.style.height = "";
             camBox.style.aspectRatio = "";
-            camBox.classList.remove("custom-frame-active");
+            camBox.style.backgroundColor = "";
+            camBox.classList.remove("multi-slot-active");
             camBox.classList.toggle("strip-ratio", isStrip);
             camVideo.style.opacity = "1";
             customCameraSlots.innerHTML = "";
@@ -3853,10 +3855,16 @@
           camDate.textContent = dateStr;
           camDate.style.color = textColor;
           camDate.style.fontFamily = fontFam;
-          document.getElementById("cameraCaptionBar").style.display = (cfg.caption || cfg.showDate) ? "block" : "none";
+          const cameraCaptionBar = document.getElementById("cameraCaptionBar");
+          cameraCaptionBar.style.display = (cfg.caption || cfg.showDate) ? "block" : "none";
+          cameraCaptionBar.style.position = "absolute";
+          cameraCaptionBar.style.left = "2%";
+          cameraCaptionBar.style.right = "2%";
+          cameraCaptionBar.style.bottom = "2%";
+          cameraCaptionBar.style.marginTop = "0";
 
           const camPng = document.getElementById("cameraCustomPng");
-          if (state.customPngDataUrl) {
+          if (state.customPngDataUrl && customCameraFrame && cfg.customPngMode === "full") {
             camPng.src = state.customPngDataUrl;
             camPng.classList.remove("hidden");
           } else {
@@ -3874,12 +3882,20 @@
               if (customCameraFrame) {
                 cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
               } else {
+                const scaleX = cCanvas.width / cameraFrameSpec.width;
+                const scaleY = cCanvas.height / cameraFrameSpec.height;
+                const slotRects = cameraFrameSpec.slots.map((slot) => ({
+                  x: slot.x * scaleX,
+                  y: slot.y * scaleY,
+                  w: slot.w * scaleX,
+                  h: slot.h * scaleY
+                }));
                 FrameRenderer.drawDecorations(
                   cCtx,
                   cfg.frame,
                   cCanvas.width,
                   cCanvas.height,
-                  [{ x: 16, y: 16, w: cCanvas.width - 32, h: cCanvas.height - 32 }],
+                  slotRects,
                   cfg.bgColor
                 );
               }
