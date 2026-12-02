@@ -3798,9 +3798,22 @@
           camMat.style.backgroundColor = cfg.bgColor;
           const customCameraFrame = Boolean(customFullSpec);
           const cameraFrameSpec = Composer.getLayoutSpec(layout.id, cfg);
+          const centeredSlotPreview = !customCameraFrame && (layout.id === "strip4" || layout.id === "grid2x3");
+          const firstEmptySlot = state.photos.findIndex((photo) => !photo);
+          const previewTargetSlot = state.activeTargetSlot !== null
+            ? state.activeTargetSlot
+            : firstEmptySlot >= 0 ? firstEmptySlot : state.photos.length === 0 ? 0 : cameraFrameSpec.slots.length - 1;
+          const targetSlot = cameraFrameSpec.slots[previewTargetSlot] || cameraFrameSpec.slots[0];
+          const cameraDisplaySpec = centeredSlotPreview
+            ? {
+                width: 1200,
+                height: Math.max(1, Math.round(1200 * targetSlot.h / targetSlot.w)),
+                slots: [{ x: 0, y: 0, w: 1200, h: Math.max(1, Math.round(1200 * targetSlot.h / targetSlot.w)) }]
+              }
+            : cameraFrameSpec;
           const customCameraSlots = document.getElementById("cameraCustomSlots");
           if (cameraFrameSpec) {
-            const frameRatio = cameraFrameSpec.width / cameraFrameSpec.height;
+            const frameRatio = cameraDisplaySpec.width / cameraDisplaySpec.height;
             const viewportStyle = window.getComputedStyle(camMat.parentElement);
             const horizontalPadding = parseFloat(viewportStyle.paddingLeft) + parseFloat(viewportStyle.paddingRight);
             const availableWidth = Math.max(180, Math.min(660, camMat.parentElement.clientWidth - horizontalPadding - 4));
@@ -3814,27 +3827,25 @@
             camMat.style.boxShadow = "none";
             camMat.style.backgroundColor = customCameraFrame ? "transparent" : cfg.bgColor;
             camBox.style.height = `${cameraHeight}px`;
-            camBox.style.aspectRatio = `${cameraFrameSpec.width} / ${cameraFrameSpec.height}`;
+            camBox.style.aspectRatio = `${cameraDisplaySpec.width} / ${cameraDisplaySpec.height}`;
             camBox.style.backgroundColor = customCameraFrame ? "transparent" : cfg.bgColor;
             camBox.classList.add("multi-slot-active");
             camBox.classList.remove("strip-ratio");
             camVideo.style.opacity = "0";
-            customCameraSlots.innerHTML = cameraFrameSpec.slots.map((slot, idx) => {
-              const style = `left:${(slot.x / cameraFrameSpec.width) * 100}%;top:${(slot.y / cameraFrameSpec.height) * 100}%;width:${(slot.w / cameraFrameSpec.width) * 100}%;height:${(slot.h / cameraFrameSpec.height) * 100}%;`;
-              const src = state.photos[idx];
-              const isTarget = state.activeTargetSlot === idx;
+            const cameraSlots = centeredSlotPreview ? cameraDisplaySpec.slots : cameraFrameSpec.slots;
+            customCameraSlots.innerHTML = cameraSlots.map((slot, idx) => {
+              const sourceIndex = centeredSlotPreview ? previewTargetSlot : idx;
+              const style = `left:${(slot.x / cameraDisplaySpec.width) * 100}%;top:${(slot.y / cameraDisplaySpec.height) * 100}%;width:${(slot.w / cameraDisplaySpec.width) * 100}%;height:${(slot.h / cameraDisplaySpec.height) * 100}%;`;
+              const src = state.photos[sourceIndex];
+              const isTarget = state.activeTargetSlot === sourceIndex;
               if (src && !isTarget) {
                 return `<div class="camera-custom-slot" style="${style}"><img src="${src}" alt="Ảnh ${idx + 1}" style="filter:${cssFilter};" /></div>`;
               }
-              const firstEmpty = state.photos.findIndex((photo) => !photo);
-              const previewTarget = state.activeTargetSlot !== null
-                ? state.activeTargetSlot
-                : firstEmpty >= 0 ? firstEmpty : state.photos.length === 0 ? 0 : null;
-              if (state.stream && (isTarget || idx === previewTarget)) {
+              if (state.stream && (isTarget || sourceIndex === previewTargetSlot)) {
                 return `<div class="camera-custom-slot" style="${style}"><video class="camera-custom-live" autoplay playsinline muted></video></div>`;
               }
-              if (src) return `<div class="camera-custom-slot" style="${style}"><img src="${src}" alt="Ảnh ${idx + 1}" style="filter:${cssFilter};" /></div>`;
-              return `<div class="camera-custom-slot" style="${style}"><span class="camera-custom-slot-placeholder">Ảnh ${idx + 1}</span></div>`;
+              if (src) return `<div class="camera-custom-slot" style="${style}"><img src="${src}" alt="Ảnh ${sourceIndex + 1}" style="filter:${cssFilter};" /></div>`;
+              return `<div class="camera-custom-slot" style="${style}"><span class="camera-custom-slot-placeholder">Ảnh ${sourceIndex + 1}</span></div>`;
             }).join("");
             customCameraSlots.classList.remove("hidden");
             customCameraSlots.querySelectorAll("video.camera-custom-live").forEach((video) => {
@@ -3874,7 +3885,7 @@
           camDate.style.color = textColor;
           camDate.style.fontFamily = fontFam;
           const cameraCaptionBar = document.getElementById("cameraCaptionBar");
-          cameraCaptionBar.style.display = (cfg.caption || cfg.showDate) ? "block" : "none";
+          cameraCaptionBar.style.display = (cfg.caption || cfg.showDate) && !centeredSlotPreview ? "block" : "none";
           cameraCaptionBar.style.position = "absolute";
           cameraCaptionBar.style.left = "2%";
           cameraCaptionBar.style.right = "2%";
@@ -3900,9 +3911,9 @@
               if (customCameraFrame) {
                 cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
               } else {
-                const scaleX = cCanvas.width / cameraFrameSpec.width;
-                const scaleY = cCanvas.height / cameraFrameSpec.height;
-                const slotRects = cameraFrameSpec.slots.map((slot) => ({
+                const scaleX = cCanvas.width / cameraDisplaySpec.width;
+                const scaleY = cCanvas.height / cameraDisplaySpec.height;
+                const slotRects = cameraDisplaySpec.slots.map((slot) => ({
                   x: slot.x * scaleX,
                   y: slot.y * scaleY,
                   w: slot.w * scaleX,
