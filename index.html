@@ -469,7 +469,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: 50% 85%;
+      object-position: 50% 50%;
       display: block;
     }
 
@@ -852,7 +852,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: 50% 85%;
+      object-position: 50% 50%;
       transform-origin: 50% 50%;
     }
 
@@ -869,7 +869,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: 50% 85%;
+      object-position: 50% 50%;
       transform-origin: 50% 50%;
       display: block;
       transition: transform 0.2s ease;
@@ -1082,7 +1082,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: 50% 85%;
+      object-position: 50% 50%;
       display: block;
     }
 
@@ -2800,7 +2800,7 @@
             sx = (srcW - sw) / 2;
           } else {
             sh = srcW / boxRatio;
-            sy = (srcH - sh) * 0.85;
+            sy = (srcH - sh) / 2;
           }
           ctx.save();
           if (mirror) {
@@ -3806,11 +3806,7 @@
             : firstEmptySlot >= 0 ? firstEmptySlot : state.photos.length === 0 ? 0 : cameraFrameSpec.slots.length - 1;
           const targetSlot = cameraFrameSpec.slots[previewTargetSlot] || cameraFrameSpec.slots[0];
           const cameraDisplaySpec = centeredSlotPreview
-            ? {
-                width: 1200,
-                height: Math.max(1, Math.round(1200 * targetSlot.h / targetSlot.w)),
-                slots: [{ x: 0, y: 0, w: 1200, h: Math.max(1, Math.round(1200 * targetSlot.h / targetSlot.w)) }]
-              }
+            ? { width: 1200, height: 900, slots: [{ x: 0, y: 0, w: 1200, h: 900 }] }
             : cameraFrameSpec;
           const customCameraSlots = document.getElementById("cameraCustomSlots");
           if (cameraFrameSpec) {
