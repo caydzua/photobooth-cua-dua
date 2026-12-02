@@ -469,6 +469,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: 50% 50%;
       display: block;
     }
 
@@ -788,6 +789,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      box-sizing: border-box;
       background: #231d1b;
       border-radius: var(--radius-md);
       padding: 18px;
@@ -798,6 +800,8 @@
     /* Khung ảnh bọc camera trực tiếp (What You See Is What You Get) */
     .camera-wysiwyg-mat {
       position: relative;
+      flex: 0 0 auto;
+      margin-inline: auto;
       padding: 18px 18px 26px;
       border-radius: 14px;
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
@@ -809,6 +813,8 @@
     .camera-video-box {
       position: relative;
       width: 100%;
+      flex: 0 0 auto;
+      margin-inline: auto;
       aspect-ratio: 4 / 3;
       background: #120f0e;
       border-radius: 8px;
@@ -826,6 +832,8 @@
     .camera-custom-slots {
       position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
       z-index: 3;
       overflow: hidden;
     }
@@ -844,6 +852,8 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: 50% 50%;
+      transform-origin: 50% 50%;
     }
 
     .camera-custom-slot-placeholder {
@@ -859,6 +869,8 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: 50% 50%;
+      transform-origin: 50% 50%;
       display: block;
       transition: transform 0.2s ease;
     }
@@ -3787,11 +3799,14 @@
           const customCameraSlots = document.getElementById("cameraCustomSlots");
           if (cameraFrameSpec) {
             const frameRatio = cameraFrameSpec.width / cameraFrameSpec.height;
-            const availableWidth = Math.max(180, Math.min(660, camMat.parentElement.clientWidth - 36));
+            const viewportStyle = window.getComputedStyle(camMat.parentElement);
+            const horizontalPadding = parseFloat(viewportStyle.paddingLeft) + parseFloat(viewportStyle.paddingRight);
+            const availableWidth = Math.max(180, Math.min(660, camMat.parentElement.clientWidth - horizontalPadding - 4));
             const maxHeight = Math.max(220, window.innerHeight * 0.66);
             const cameraWidth = Math.min(availableWidth, maxHeight * frameRatio);
             const cameraHeight = cameraWidth / frameRatio;
             camMat.style.width = `${cameraWidth}px`;
+            camMat.style.marginInline = "auto";
             camMat.style.padding = "0";
             camMat.style.borderRadius = "0";
             camMat.style.boxShadow = "none";
@@ -3828,6 +3843,7 @@
             });
           } else {
             camMat.style.width = "";
+            camMat.style.marginInline = "";
             camMat.style.padding = isFilm ? "18px 34px 24px" : "18px 18px 24px";
             camMat.style.borderRadius = "14px";
             camMat.style.boxShadow = "";
