@@ -1485,20 +1485,20 @@
 
           <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 18px 0;" />
 
-          <h2 class="section-title">Khung PNG trong suốt riêng</h2>
+          <h2 class="section-title">Khung ảnh PNG / JPG</h2>
           <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
             <label class="btn btn-outline btn-sm" style="cursor: pointer;">
-              📁 Tải lên khung PNG
-              <input id="customFrameInput" type="file" accept="image/png,image/*" class="hidden" />
+              📁 Tải khung PNG / JPG
+              <input id="customFrameInput" type="file" accept="image/png,image/jpeg" class="hidden" />
             </label>
-            <button type="button" id="clearCustomFrameBtn" class="btn btn-danger-soft btn-sm hidden">✕ Xóa khung PNG</button>
+            <button type="button" id="clearCustomFrameBtn" class="btn btn-danger-soft btn-sm hidden">✕ Xóa khung</button>
             <select id="customFrameModeSelect" class="select-input hidden" style="width: auto; min-height: 36px; padding: 4px 10px; font-size: 0.84rem;">
-              <option value="full">Phủ toàn bộ dải ảnh</option>
-              <option value="slot">Phủ lên từng ô ảnh</option>
+              <option value="full">Khung ngoài · tự căn ô ảnh</option>
+              <option value="slot">Viền cho từng ảnh</option>
             </select>
           </div>
           <p id="customFrameStatus" style="margin: 8px 0 0; font-size: 0.8rem; color: var(--text-sub);">
-            Hỗ trợ file PNG có nền trong suốt để ghép đè lên khung ảnh.
+            Dùng PNG trong suốt hoặc JPG có ô ảnh màu trắng; trang sẽ tự căn vị trí các ô.
           </p>
         </div>
 
@@ -1878,6 +1878,9 @@
         activeTargetSlot: null, // Dùng khi chụp lại 1 tấm riêng lẻ
         customPngImg: null,
         customPngDataUrl: null,
+        customFrameSize: null,
+        customFrameSlots: [],
+        customFrameRevision: 0,
         finalCanvas: null,
         finalBlob: null,
         resultMode: "photo",
@@ -2621,7 +2624,30 @@
          MODULE 7: GHÉP ẢNH ĐỘ PHÂN GIẢI CAO (>= 1200PX CHIỀU RỘNG)
          ======================================================================= */
       const Composer = {
+        getCustomFrameSpec(cfg) {
+          const frameSize = state.customFrameSize;
+          const frameSlots = state.customFrameSlots;
+          if (!state.customPngImg || cfg.customPngMode !== "full" || !frameSize || !frameSlots.length) return null;
+
+          const width = 1200;
+          const height = Math.round(width * frameSize.height / frameSize.width);
+          const isPolaroid = cfg.frame === "polaroid";
+          const footerH = (cfg.caption && cfg.caption.trim()) || cfg.showDate ? (isPolaroid ? 220 : 175) : 0;
+          const scaleX = width / frameSize.width;
+          const scaleY = height / frameSize.height;
+          const slots = frameSlots.map((slot) => ({
+            x: Math.round(slot.x * scaleX),
+            y: Math.round(slot.y * scaleY),
+            w: Math.round(slot.w * scaleX),
+            h: Math.round(slot.h * scaleY)
+          }));
+
+          return { width, height, slots, footerY: height - footerH, footerH };
+        },
         getLayoutSpec(layoutId, cfg) {
+          const customSpec = this.getCustomFrameSpec(cfg);
+          if (customSpec) return customSpec;
+
           const hasFooter = Boolean((cfg.caption && cfg.caption.trim()) || cfg.showDate);
           const isPolaroid = cfg.frame === "polaroid";
           const isFilm = cfg.frame === "film";
@@ -2739,6 +2765,9 @@
         drawFrameToCanvas(canvas, spec, mediaItems, isMotion = false) {
           const cfg = state.config;
           const ctx = canvas.getContext("2d");
+          const customFullFrame = Boolean(
+            state.customPngImg && cfg.customPngMode === "full" && state.customFrameSlots.length === spec.slots.length
+          );
 
           // 1. Nền dải ảnh
           ctx.fillStyle = cfg.bgColor;
@@ -2754,8 +2783,10 @@
             if (!item || !item.source) continue;
 
             ctx.save();
-            FrameRenderer.roundRectPath(ctx, s.x, s.y, s.w, s.h, slotRadius);
-            ctx.clip();
+            if (!customFullFrame) {
+              FrameRenderer.roundRectPath(ctx, s.x, s.y, s.w, s.h, slotRadius);
+              ctx.clip();
+            }
 
             if (canCtxFilter) {
               ctx.filter = FilterEngine.getCssFilter(cfg);
@@ -2788,7 +2819,9 @@
           }
 
           // 3. Vẽ họa tiết khung trang trí vector
-          FrameRenderer.drawDecorations(ctx, cfg.frame, spec.width, spec.height, spec.slots, cfg.bgColor);
+          if (!customFullFrame) {
+            FrameRenderer.drawDecorations(ctx, cfg.frame, spec.width, spec.height, spec.slots, cfg.bgColor);
+          }
 
           // 4. Khung PNG trong suốt phủ toàn bộ
           if (state.customPngImg && cfg.customPngMode === "full") {
@@ -2843,6 +2876,158 @@
 
           state.finalCanvas = canvas;
           return canvas;
+        }
+      };
+
+      const CustomFrameProcessor = {
+        async load(file) {
+          const objectUrl = URL.createObjectURL(file);
+          try {
+            const source = await Composer.loadImage(objectUrl);
+            const scale = Math.min(1, 1200 / source.naturalWidth, 2000 / source.naturalHeight);
+            const width = Math.max(1, Math.round(source.naturalWidth * scale));
+            const height = Math.max(1, Math.round(source.naturalHeight * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
+            ctx.drawImage(source, 0, 0, width, height);
+
+            const imageData = ctx.getImageData(0, 0, width, height);
+            const pixels = imageData.data;
+            const total = width * height;
+            let transparentCount = 0;
+            for (let i = 3; i < pixels.length; i += 4) {
+              if (pixels[i] < 32) transparentCount++;
+            }
+
+            const collectRegions = (mode) => {
+              const labels = new Int32Array(total);
+              const queue = new Int32Array(total);
+              const found = [];
+              const isWindowPixel = (index) => {
+                const offset = index * 4;
+                if (mode === "alpha") return pixels[offset + 3] < 32;
+                const red = pixels[offset];
+                const green = pixels[offset + 1];
+                const blue = pixels[offset + 2];
+                return red >= 238 && green >= 238 && blue >= 238 && Math.max(red, green, blue) - Math.min(red, green, blue) <= 34;
+              };
+
+              let nextLabel = 0;
+              for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                  const start = y * width + x;
+                  if (labels[start] || !isWindowPixel(start)) continue;
+
+                  const label = ++nextLabel;
+                  let head = 0;
+                  let tail = 0;
+                  let area = 0;
+                  let minX = x, maxX = x, minY = y, maxY = y;
+                  let touchesEdge = false;
+                  queue[tail++] = start;
+                  labels[start] = label;
+
+                  while (head < tail) {
+                    const index = queue[head++];
+                    const px = index % width;
+                    const py = (index / width) | 0;
+                    area++;
+                    if (px < minX) minX = px;
+                    if (px > maxX) maxX = px;
+                    if (py < minY) minY = py;
+                    if (py > maxY) maxY = py;
+                    if (px === 0 || py === 0 || px === width - 1 || py === height - 1) touchesEdge = true;
+
+                    if (px > 0) {
+                      const neighbor = index - 1;
+                      if (!labels[neighbor] && isWindowPixel(neighbor)) {
+                        labels[neighbor] = label;
+                        queue[tail++] = neighbor;
+                      }
+                    }
+                    if (px < width - 1) {
+                      const neighbor = index + 1;
+                      if (!labels[neighbor] && isWindowPixel(neighbor)) {
+                        labels[neighbor] = label;
+                        queue[tail++] = neighbor;
+                      }
+                    }
+                    if (py > 0) {
+                      const neighbor = index - width;
+                      if (!labels[neighbor] && isWindowPixel(neighbor)) {
+                        labels[neighbor] = label;
+                        queue[tail++] = neighbor;
+                      }
+                    }
+                    if (py < height - 1) {
+                      const neighbor = index + width;
+                      if (!labels[neighbor] && isWindowPixel(neighbor)) {
+                        labels[neighbor] = label;
+                        queue[tail++] = neighbor;
+                      }
+                    }
+                  }
+
+                  const boxW = maxX - minX + 1;
+                  const boxH = maxY - minY + 1;
+                  const boxArea = boxW * boxH;
+                  const aspect = boxW / boxH;
+                  if (
+                    !touchesEdge && area >= Math.max(400, total * 0.006) &&
+                    boxW >= 20 && boxH >= 20 && area / boxArea >= 0.68 &&
+                    aspect >= 0.22 && aspect <= 4.5
+                  ) {
+                    found.push({ id: label, x: minX, y: minY, w: boxW, h: boxH, area, centerY: minY + boxH / 2 });
+                  }
+                }
+              }
+
+              return { labels, regions: found.sort((a, b) => b.area - a.area).slice(0, 12) };
+            };
+
+            let detectedMode = transparentCount > total * 0.002 ? "alpha" : "white";
+            let detected = collectRegions(detectedMode);
+            if (!detected.regions.length && detectedMode === "alpha") {
+              detectedMode = "white";
+              detected = collectRegions(detectedMode);
+            }
+            if (!detected.regions.length) {
+              throw new Error("no-frame-windows");
+            }
+
+            const selectedLabels = new Set(detected.regions.map((region) => region.id));
+            for (let index = 0; index < total; index++) {
+              if (selectedLabels.has(detected.labels[index])) pixels[index * 4 + 3] = 0;
+            }
+            ctx.putImageData(imageData, 0, 0);
+
+            const rows = [];
+            detected.regions.sort((a, b) => a.centerY - b.centerY || a.x - b.x).forEach((region) => {
+              let row = rows.find((item) => Math.abs(item.centerY - region.centerY) < Math.min(item.height, region.h) * 0.42);
+              if (!row) {
+                row = { centerY: region.centerY, height: region.h, items: [] };
+                rows.push(row);
+              }
+              row.items.push(region);
+            });
+            const orderedRegions = rows.sort((a, b) => a.centerY - b.centerY)
+              .flatMap((row) => row.items.sort((a, b) => a.x - b.x));
+            const dataUrl = canvas.toDataURL("image/png");
+            const image = await Composer.loadImage(dataUrl);
+
+            return {
+              image,
+              dataUrl,
+              width,
+              height,
+              slots: orderedRegions.map(({ x, y, w, h }) => ({ x, y, w, h })),
+              sourceFormat: file.type || "image"
+            };
+          } finally {
+            URL.revokeObjectURL(objectUrl);
+          }
         }
       };
 
@@ -3160,8 +3345,7 @@
             if (!ok) return;
           }
 
-          const layout = CATALOG.layouts.find((l) => l.id === state.config.layout);
-          const total = layout.count;
+          const total = UI.getPhotoCount();
 
           state.isCapturing = true;
           state.cancelRequested = false;
@@ -3241,6 +3425,10 @@
         },
         getLayoutObj() {
           return CATALOG.layouts.find((l) => l.id === state.config.layout) || CATALOG.layouts[1];
+        },
+        getPhotoCount() {
+          const customFrameSpec = Composer.getCustomFrameSpec(state.config);
+          return customFrameSpec ? customFrameSpec.slots.length : this.getLayoutObj().count;
         },
         renderLayoutCards() {
           const grid = document.getElementById("layoutGrid");
@@ -3407,27 +3595,49 @@
           const isStrip = layout.id === "strip4";
           const isFilm = cfg.frame === "film";
           box.style.backgroundColor = cfg.bgColor;
-          box.style.padding = isFilm ? "14px 22px 14px" : "14px 14px 16px";
-          box.style.width = isStrip ? "170px" : layout.id === "row2" ? "330px" : "270px";
-
-          if (layout.id === "single" || layout.id === "strip4") {
-            slotsWrap.style.gridTemplateColumns = "1fr";
+          const customFullSpec = Composer.getCustomFrameSpec(cfg);
+          if (customFullSpec) {
+            const ratio = customFullSpec.width / customFullSpec.height;
+            const previewWidth = Math.min(270, 340 * ratio);
+            const previewHeight = previewWidth / ratio;
+            box.style.padding = "0";
+            box.style.width = `${previewWidth}px`;
+            box.style.height = `${previewHeight}px`;
+            slotsWrap.style.position = "absolute";
+            slotsWrap.style.inset = "0";
+            slotsWrap.style.display = "block";
+            slotsWrap.style.gridTemplateColumns = "none";
+            slotsWrap.style.gap = "0";
           } else {
-            slotsWrap.style.gridTemplateColumns = "1fr 1fr";
+            box.style.height = "";
+            box.style.padding = isFilm ? "14px 22px 14px" : "14px 14px 16px";
+            box.style.width = isStrip ? "170px" : layout.id === "row2" ? "330px" : "270px";
+            slotsWrap.style.position = "relative";
+            slotsWrap.style.inset = "auto";
+            slotsWrap.style.display = "grid";
+            if (layout.id === "single" || layout.id === "strip4") {
+              slotsWrap.style.gridTemplateColumns = "1fr";
+            } else {
+              slotsWrap.style.gridTemplateColumns = "1fr 1fr";
+            }
+            slotsWrap.style.gap = "8px";
           }
-          slotsWrap.style.gap = "8px";
 
-          const slotKey = `${layout.id}|${Boolean(state.stream)}|${state.photos.map((p) => (p ? 1 : 0)).join("")}|${Boolean(state.customPngDataUrl)}|${cfg.customPngMode}`;
+          const slotKey = `${layout.id}|${Boolean(state.stream)}|${state.photos.map((p) => (p ? 1 : 0)).join("")}|${state.customFrameRevision}|${cfg.customPngMode}`;
           if (this.lastSetupSlotKey !== slotKey) {
             this.lastSetupSlotKey = slotKey;
-            slotsWrap.innerHTML = Array.from({ length: layout.count }, (_, idx) => {
-              const cls = `wysiwyg-slot ${isStrip ? "strip-ratio" : ""}`;
+            slotsWrap.innerHTML = Array.from({ length: this.getPhotoCount() }, (_, idx) => {
+              const customSlot = customFullSpec && customFullSpec.slots[idx];
+              const slotStyle = customSlot
+                ? `position:absolute;left:${(customSlot.x / customFullSpec.width) * 100}%;top:${(customSlot.y / customFullSpec.height) * 100}%;width:${(customSlot.w / customFullSpec.width) * 100}%;height:${(customSlot.h / customFullSpec.height) * 100}%;aspect-ratio:auto;border-radius:0;`
+                : "";
+              const cls = `wysiwyg-slot ${!customSlot && isStrip ? "strip-ratio" : ""}`;
               const slotPngHtml =
                 state.customPngDataUrl && cfg.customPngMode === "slot"
                   ? `<img src="${state.customPngDataUrl}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:4;" alt="" />`
                   : "";
               if (idx === 0 && state.stream) {
-                return `<div class="${cls}">
+                return `<div class="${cls}" style="${slotStyle}">
                   <video id="setupPreviewVideo" autoplay playsinline muted></video>
                   <div id="setupSlotTint" class="live-tint-overlay"></div>
                   <div id="setupSlotGrain" class="live-grain-overlay"></div>
@@ -3435,12 +3645,12 @@
                 </div>`;
               }
               if (state.photos[idx]) {
-                return `<div class="${cls}">
+                return `<div class="${cls}" style="${slotStyle}">
                   <img class="slot-sample" src="${state.photos[idx]}" alt="Ảnh ${idx + 1}" />
                   ${slotPngHtml}
                 </div>`;
               }
-              return `<div class="${cls}">
+              return `<div class="${cls}" style="${slotStyle}">
                 <div class="wysiwyg-slot-placeholder"><span>📷</span><span>Ảnh ${idx + 1}</span></div>
                 ${slotPngHtml}
               </div>`;
@@ -3471,7 +3681,19 @@
           setupDate.textContent = dateStr;
           setupDate.style.color = textColor;
           setupDate.style.fontFamily = fontFam;
-          document.getElementById("setupPreviewFooter").style.display = (cfg.caption || cfg.showDate) ? "block" : "none";
+          const setupFooter = document.getElementById("setupPreviewFooter");
+          setupFooter.style.display = (cfg.caption || cfg.showDate) ? "block" : "none";
+          if (customFullSpec) {
+            setupFooter.style.position = "absolute";
+            setupFooter.style.left = "0";
+            setupFooter.style.right = "0";
+            setupFooter.style.bottom = "2%";
+          } else {
+            setupFooter.style.position = "relative";
+            setupFooter.style.left = "";
+            setupFooter.style.right = "";
+            setupFooter.style.bottom = "";
+          }
 
           // Khung PNG trên preview Bước 1 (khi ở chế độ phủ toàn bộ dải ảnh)
           const setupPng = document.getElementById("setupCustomPng");
@@ -3501,7 +3723,9 @@
                   h: r.height * 2
                 };
               });
-              FrameRenderer.drawDecorations(dCtx, cfg.frame, dCanvas.width, dCanvas.height, slotRects, cfg.bgColor);
+              if (!customFullSpec) {
+                FrameRenderer.drawDecorations(dCtx, cfg.frame, dCanvas.width, dCanvas.height, slotRects, cfg.bgColor);
+              }
             }
           });
 
@@ -3568,7 +3792,7 @@
         },
         renderSlotsPanel() {
           const layout = this.getLayoutObj();
-          const total = layout.count;
+          const total = this.getPhotoCount();
           const filledCount = state.photos.filter(Boolean).length;
           document.getElementById("retakeAllBtn").classList.toggle("hidden", filledCount === 0);
           const grid = document.getElementById("capturedSlotsGrid");
@@ -3640,8 +3864,7 @@
         async goToStep(step) {
           if (state.isCapturing) return;
           if (step !== 2 && state.cameraTorchOn) await CameraManager.setTorch(false);
-          const layout = this.getLayoutObj();
-          const allReady = state.photos.length === layout.count && state.photos.every(Boolean);
+          const allReady = state.photos.length === this.getPhotoCount() && state.photos.every(Boolean);
           if (step === 3 && !allReady) {
             this.showToast("Vui lòng chụp đủ số ảnh trước khi xem kết quả!");
             return;
@@ -3737,8 +3960,7 @@
 
           // Nút chụp lại nhanh từng tấm ở Bước 3
           const miniWrap = document.getElementById("resultRetakeMiniList");
-          const layout = this.getLayoutObj();
-          miniWrap.innerHTML = Array.from({ length: layout.count }, (_, i) => `
+          miniWrap.innerHTML = Array.from({ length: this.getPhotoCount() }, (_, i) => `
             <button type="button" class="btn btn-soft btn-sm" data-result-retake="${i}">↻ Tấm ${i + 1}</button>
           `).join("");
 
@@ -3848,41 +4070,82 @@
           UI.onConfigChanged();
         });
 
-        // Tải lên khung PNG trong suốt
-        document.getElementById("customFrameInput").addEventListener("change", (e) => {
+        // Tải khung PNG/JPG và tự căn các ô ảnh trong suốt hoặc màu trắng.
+        document.getElementById("customFrameInput").addEventListener("change", async (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
-          const reader = new FileReader();
-          reader.onload = async (ev) => {
-            try {
-              const img = await Composer.loadImage(ev.target.result);
-              state.customPngImg = img;
-              state.customPngDataUrl = ev.target.result;
-              document.getElementById("clearCustomFrameBtn").classList.remove("hidden");
-              document.getElementById("customFrameModeSelect").classList.remove("hidden");
-              document.getElementById("customFrameStatus").textContent = `Đã tải khung: ${file.name}`;
-              UI.renderWysiwygPreviews();
-              UI.showToast("Đã áp dụng khung PNG tùy chỉnh!");
-            } catch {
-              UI.showToast("Tệp ảnh không hợp lệ!");
+          try {
+            if (file.type && !["image/png", "image/jpeg"].includes(file.type)) {
+              throw new Error("unsupported-frame-type");
             }
-          };
-          reader.readAsDataURL(file);
+            const prepared = await CustomFrameProcessor.load(file);
+            const previousPhotoCount = UI.getPhotoCount();
+            state.customPngImg = prepared.image;
+            state.customPngDataUrl = prepared.dataUrl;
+            state.customFrameSize = { width: prepared.width, height: prepared.height };
+            state.customFrameSlots = prepared.slots;
+            state.customFrameRevision++;
+            state.config.customPngMode = "full";
+
+            if (previousPhotoCount !== prepared.slots.length) {
+              state.photos = new Array(prepared.slots.length).fill(null);
+              clearShotVideos();
+              state.shotVideos = new Array(prepared.slots.length).fill(null);
+            }
+
+            document.getElementById("clearCustomFrameBtn").classList.remove("hidden");
+            document.getElementById("customFrameModeSelect").classList.remove("hidden");
+            document.getElementById("customFrameStatus").textContent = `Đã tải: ${file.name} · Tự căn ${prepared.slots.length} ô ảnh`;
+            UI.renderLayoutCards();
+            UI.onConfigChanged();
+            UI.renderSlotsPanel();
+            UI.showToast(`Đã căn khung theo ${prepared.slots.length} ô ảnh!`);
+          } catch (err) {
+            const message = err.message === "no-frame-windows"
+              ? "Không tìm thấy ô ảnh trắng hoặc trong suốt trong khung này."
+              : err.message === "unsupported-frame-type"
+                ? "Hãy chọn file PNG hoặc JPG."
+                : "Không đọc được file khung ảnh này.";
+            document.getElementById("customFrameStatus").textContent = message;
+            UI.showToast(message);
+          } finally {
+            e.target.value = "";
+          }
         });
 
         document.getElementById("clearCustomFrameBtn").addEventListener("click", () => {
+          const previousPhotoCount = UI.getPhotoCount();
           state.customPngImg = null;
           state.customPngDataUrl = null;
+          state.customFrameSize = null;
+          state.customFrameSlots = [];
+          state.customFrameRevision++;
+          const nextPhotoCount = UI.getPhotoCount();
+          if (previousPhotoCount !== nextPhotoCount) {
+            state.photos = [];
+            clearShotVideos();
+            state.shotVideos = [];
+          }
           document.getElementById("customFrameInput").value = "";
           document.getElementById("clearCustomFrameBtn").classList.add("hidden");
           document.getElementById("customFrameModeSelect").classList.add("hidden");
-          document.getElementById("customFrameStatus").textContent = "Hỗ trợ file PNG có nền trong suốt để ghép đè lên khung ảnh.";
+          document.getElementById("customFrameStatus").textContent = "Dùng PNG trong suốt hoặc JPG có ô ảnh màu trắng; trang sẽ tự căn vị trí các ô.";
+          UI.renderLayoutCards();
+          UI.renderSlotsPanel();
           UI.renderWysiwygPreviews();
         });
 
         document.getElementById("customFrameModeSelect").addEventListener("change", (e) => {
+          const previousPhotoCount = UI.getPhotoCount();
           state.config.customPngMode = e.target.value;
+          const nextPhotoCount = UI.getPhotoCount();
+          if (previousPhotoCount !== nextPhotoCount) {
+            state.photos = [];
+            clearShotVideos();
+            state.shotVideos = [];
+          }
           UI.onConfigChanged();
+          UI.renderSlotsPanel();
         });
 
         // Độ sáng & độ tương phản
