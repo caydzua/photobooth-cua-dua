@@ -819,6 +819,43 @@
       aspect-ratio: 3 / 2;
     }
 
+    .camera-video-box.custom-frame-active {
+      background: transparent;
+      border-radius: 0;
+    }
+
+    .camera-custom-slots {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    .camera-custom-slot {
+      position: absolute;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .camera-custom-slot > img,
+    .camera-custom-slot > video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .camera-custom-slot-placeholder {
+      padding: 6px;
+      color: #766760;
+      font-size: clamp(0.65rem, 2.2vw, 0.9rem);
+      font-weight: 700;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
     #cameraVideo {
       width: 100%;
       height: 100%;
@@ -1608,6 +1645,7 @@
           <div id="cameraMat" class="camera-wysiwyg-mat">
             <div id="cameraVideoBox" class="camera-video-box">
               <video id="cameraVideo" autoplay playsinline muted></video>
+              <div id="cameraCustomSlots" class="camera-custom-slots hidden"></div>
               <div id="liveTintOverlay" class="live-tint-overlay"></div>
               <div id="liveGrainOverlay" class="live-grain-overlay"></div>
               <canvas id="cameraDecoOverlay" class="camera-deco-overlay"></canvas>
@@ -2549,7 +2587,11 @@
         },
         applyPreviewZoom() {
           const scale = state.cameraZoomMode === "digital" ? state.cameraZoomValue : 1;
-          [document.getElementById("cameraVideo"), document.getElementById("setupPreviewVideo")].forEach((video) => {
+          [
+            document.getElementById("cameraVideo"),
+            document.getElementById("setupPreviewVideo"),
+            ...document.querySelectorAll("#cameraCustomSlots video")
+          ].forEach((video) => {
             if (!video) return;
             video.style.transform = `${video.classList.contains("mirror-active") ? "scaleX(-1) " : ""}scale(${scale})`;
           });
@@ -3329,7 +3371,10 @@
           this.triggerFlash();
           SoundFX.playShutter();
           const shot = CameraManager.captureRawFrame();
-          if (shot) state.photos[slotIdx] = shot;
+          if (shot) {
+            state.photos[slotIdx] = shot;
+            if (state.currentStep === 2) UI.renderWysiwygPreviews();
+          }
 
           clearSingleShotVideo(slotIdx);
           if (recHandle) {
@@ -3355,17 +3400,20 @@
             // Chụp lại riêng 1 tấm (kèm quay lại clip trước khi chụp tấm đó)
             state.activeTargetSlot = singleSlotIndex;
             UI.renderSlotsPanel();
+            UI.renderWysiwygPreviews();
             await this.captureOneSlot(singleSlotIndex, `Chụp lại tấm ${singleSlotIndex + 1}/${total}`);
           } else {
             // Chụp liên tiếp đủ số ảnh của bố cục
             state.photos = new Array(total).fill(null);
             clearShotVideos();
             state.shotVideos = new Array(total).fill(null);
+            UI.renderWysiwygPreviews();
 
             for (let i = 0; i < total; i++) {
               if (state.cancelRequested) break;
               state.activeTargetSlot = i;
               UI.renderSlotsPanel();
+              UI.renderWysiwygPreviews();
 
               if (i > 0) {
                 // Khoảng nghỉ giữa các tấm
@@ -3392,6 +3440,7 @@
           document.getElementById("countdownOverlay").classList.add("hidden");
           document.getElementById("recBadge").classList.add("hidden");
           UI.renderSlotsPanel();
+          UI.renderWysiwygPreviews();
           UI.updateCaptureControlsState();
 
           // Kiểm tra nếu đã chụp đủ tất cả các tấm
@@ -3734,8 +3783,59 @@
           const camBox = document.getElementById("cameraVideoBox");
           const camVideo = document.getElementById("cameraVideo");
           camMat.style.backgroundColor = cfg.bgColor;
-          camMat.style.padding = isFilm ? "18px 34px 24px" : "18px 18px 24px";
-          camBox.classList.toggle("strip-ratio", isStrip);
+          const customCameraFrame = Boolean(customFullSpec);
+          const customCameraSlots = document.getElementById("cameraCustomSlots");
+          if (customCameraFrame) {
+            const frameRatio = customFullSpec.width / customFullSpec.height;
+            const availableWidth = Math.max(180, Math.min(660, camMat.parentElement.clientWidth - 36));
+            const maxHeight = Math.max(220, window.innerHeight * 0.66);
+            const cameraWidth = Math.min(availableWidth, maxHeight * frameRatio);
+            const cameraHeight = cameraWidth / frameRatio;
+            camMat.style.width = `${cameraWidth}px`;
+            camMat.style.padding = "0";
+            camMat.style.borderRadius = "0";
+            camMat.style.boxShadow = "none";
+            camMat.style.backgroundColor = "transparent";
+            camBox.style.height = `${cameraHeight}px`;
+            camBox.style.aspectRatio = `${customFullSpec.width} / ${customFullSpec.height}`;
+            camBox.classList.add("custom-frame-active");
+            camBox.classList.remove("strip-ratio");
+            camVideo.style.opacity = "0";
+            customCameraSlots.innerHTML = customFullSpec.slots.map((slot, idx) => {
+              const style = `left:${(slot.x / customFullSpec.width) * 100}%;top:${(slot.y / customFullSpec.height) * 100}%;width:${(slot.w / customFullSpec.width) * 100}%;height:${(slot.h / customFullSpec.height) * 100}%;`;
+              const src = state.photos[idx];
+              const isTarget = state.activeTargetSlot === idx;
+              if (src && !isTarget) {
+                return `<div class="camera-custom-slot" style="${style}"><img src="${src}" alt="Ảnh ${idx + 1}" style="filter:${cssFilter};" /></div>`;
+              }
+              const firstEmpty = state.photos.findIndex((photo) => !photo);
+              if (state.stream && (isTarget || idx === firstEmpty)) {
+                return `<div class="camera-custom-slot" style="${style}"><video class="camera-custom-live" autoplay playsinline muted></video></div>`;
+              }
+              if (src) return `<div class="camera-custom-slot" style="${style}"><img src="${src}" alt="Ảnh ${idx + 1}" style="filter:${cssFilter};" /></div>`;
+              return `<div class="camera-custom-slot" style="${style}"><span class="camera-custom-slot-placeholder">Ảnh ${idx + 1}</span></div>`;
+            }).join("");
+            customCameraSlots.classList.remove("hidden");
+            customCameraSlots.querySelectorAll("video.camera-custom-live").forEach((video) => {
+              video.srcObject = state.stream;
+              video.style.filter = cssFilter;
+              video.classList.toggle("mirror-active", Boolean(cfg.mirror));
+              video.play().catch(() => {});
+            });
+          } else {
+            camMat.style.width = "";
+            camMat.style.padding = isFilm ? "18px 34px 24px" : "18px 18px 24px";
+            camMat.style.borderRadius = "14px";
+            camMat.style.boxShadow = "";
+            camMat.style.backgroundColor = cfg.bgColor;
+            camBox.style.height = "";
+            camBox.style.aspectRatio = "";
+            camBox.classList.remove("custom-frame-active");
+            camBox.classList.toggle("strip-ratio", isStrip);
+            camVideo.style.opacity = "1";
+            customCameraSlots.innerHTML = "";
+            customCameraSlots.classList.add("hidden");
+          }
           camVideo.style.filter = cssFilter;
           camVideo.classList.toggle("mirror-active", Boolean(cfg.mirror));
           CameraManager.applyPreviewZoom();
@@ -3768,14 +3868,18 @@
               cCanvas.height = Math.round(vBox.height * 2);
               const cCtx = cCanvas.getContext("2d");
               cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
-              FrameRenderer.drawDecorations(
-                cCtx,
-                cfg.frame,
-                cCanvas.width,
-                cCanvas.height,
-                [{ x: 16, y: 16, w: cCanvas.width - 32, h: cCanvas.height - 32 }],
-                cfg.bgColor
-              );
+              if (customCameraFrame) {
+                cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+              } else {
+                FrameRenderer.drawDecorations(
+                  cCtx,
+                  cfg.frame,
+                  cCanvas.width,
+                  cCanvas.height,
+                  [{ x: 16, y: 16, w: cCanvas.width - 32, h: cCanvas.height - 32 }],
+                  cfg.bgColor
+                );
+              }
             }
           });
         },
