@@ -2604,15 +2604,23 @@
           if (!hasTorch) state.cameraTorchOn = false;
         },
         applyPreviewZoom() {
-          const scale = (state.cameraZoomMode === "digital" ? state.cameraZoomValue : 1) * 1.06;
+          const zoom = state.cameraZoomMode === "digital" ? state.cameraZoomValue : 1;
+          const scale = zoom * 1.06;
           [
             document.getElementById("cameraVideo"),
             document.getElementById("setupPreviewVideo"),
             ...document.querySelectorAll("#cameraCustomSlots video")
           ].forEach((video) => {
             if (!video) return;
-            video.style.transformOrigin = "50% 0%";
-            video.style.transform = `${video.classList.contains("mirror-active") ? "scaleX(-1) " : ""}scale(${scale})`;
+            const width = video.clientWidth;
+            const height = video.clientHeight;
+            if (!width || !height) return;
+            const mirrored = video.classList.contains("mirror-active");
+            const xScale = mirrored ? -scale : scale;
+            const xOffset = (width - xScale * width) / 2;
+            const yOffset = 1.06 * (1 - zoom) * height / 2;
+            video.style.transformOrigin = "0 0";
+            video.style.transform = `matrix(${xScale}, 0, 0, ${scale}, ${xOffset}, ${yOffset})`;
           });
         },
         async setZoom(value) {
@@ -3819,7 +3827,11 @@
             : firstEmptySlot >= 0 ? firstEmptySlot : state.photos.length === 0 ? 0 : cameraFrameSpec.slots.length - 1;
           const targetSlot = cameraFrameSpec.slots[previewTargetSlot] || cameraFrameSpec.slots[0];
           const cameraDisplaySpec = centeredSlotPreview
-            ? { width: 1200, height: 900, slots: [{ x: 0, y: 0, w: 1200, h: 900 }] }
+            ? {
+                width: 1200,
+                height: Math.max(1, Math.round(1200 * targetSlot.h / targetSlot.w)),
+                slots: [{ x: 0, y: 0, w: 1200, h: Math.max(1, Math.round(1200 * targetSlot.h / targetSlot.w)) }]
+              }
             : cameraFrameSpec;
           const customCameraSlots = document.getElementById("cameraCustomSlots");
           if (cameraFrameSpec) {
