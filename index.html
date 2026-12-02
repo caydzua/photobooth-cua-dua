@@ -3809,7 +3809,10 @@
                 return `<div class="camera-custom-slot" style="${style}"><img src="${src}" alt="Ảnh ${idx + 1}" style="filter:${cssFilter};" /></div>`;
               }
               const firstEmpty = state.photos.findIndex((photo) => !photo);
-              if (state.stream && (isTarget || idx === firstEmpty)) {
+              const previewTarget = state.activeTargetSlot !== null
+                ? state.activeTargetSlot
+                : firstEmpty >= 0 ? firstEmpty : state.photos.length === 0 ? 0 : null;
+              if (state.stream && (isTarget || idx === previewTarget)) {
                 return `<div class="camera-custom-slot" style="${style}"><video class="camera-custom-live" autoplay playsinline muted></video></div>`;
               }
               if (src) return `<div class="camera-custom-slot" style="${style}"><img src="${src}" alt="Ảnh ${idx + 1}" style="filter:${cssFilter};" /></div>`;
