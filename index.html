@@ -3798,7 +3798,7 @@
           camMat.style.backgroundColor = cfg.bgColor;
           const customCameraFrame = Boolean(customFullSpec);
           const cameraFrameSpec = Composer.getLayoutSpec(layout.id, cfg);
-          const centeredSlotPreview = !customCameraFrame && (layout.id === "strip4" || layout.id === "grid2x3");
+          const centeredSlotPreview = !customCameraFrame;
           const firstEmptySlot = state.photos.findIndex((photo) => !photo);
           const previewTargetSlot = state.activeTargetSlot !== null
             ? state.activeTargetSlot
