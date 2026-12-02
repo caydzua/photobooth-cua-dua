@@ -3832,7 +3832,7 @@
             camMat.style.boxShadow = "";
             camMat.style.backgroundColor = cfg.bgColor;
             camBox.style.height = "";
-            camBox.style.aspectRatio = "";
+            camBox.style.aspectRatio = (() => { const slots = Composer.getLayoutSpec(layout.id, cfg).slots; const slot = slots[state.activeTargetSlot !== null ? state.activeTargetSlot : Math.max(0, state.photos.findIndex((photo) => !photo))] || slots[0]; return slot ? `${slot.w} / ${slot.h}` : isStrip ? "3 / 2" : "4 / 3"; })();
             camBox.classList.remove("custom-frame-active");
             camBox.classList.toggle("strip-ratio", isStrip);
             camVideo.style.opacity = "1";
