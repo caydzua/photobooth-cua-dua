@@ -857,7 +857,7 @@
     }
 
     .camera-custom-slot > img {
-      transform: scale(1.06);
+      transform: scale(1.15);
     }
 
     .camera-custom-slot-placeholder {
@@ -1087,7 +1087,7 @@
       height: 100%;
       object-fit: cover;
       object-position: 50% 50%;
-      transform: scale(1.06);
+      transform: scale(1.15);
       transform-origin: 50% 0%;
       display: block;
     }
@@ -2605,7 +2605,8 @@
         },
         applyPreviewZoom() {
           const zoom = state.cameraZoomMode === "digital" ? state.cameraZoomValue : 1;
-          const scale = zoom * 1.06;
+          const framingScale = 1.15;
+          const scale = zoom * framingScale;
           [
             document.getElementById("cameraVideo"),
             document.getElementById("setupPreviewVideo"),
@@ -2618,7 +2619,7 @@
             const mirrored = video.classList.contains("mirror-active");
             const xScale = mirrored ? -scale : scale;
             const xOffset = (width - xScale * width) / 2;
-            const yOffset = 1.06 * (1 - zoom) * height / 2;
+            const yOffset = framingScale * (1 - zoom) * height / 2;
             video.style.transformOrigin = "0 0";
             video.style.transform = `matrix(${xScale}, 0, 0, ${scale}, ${xOffset}, ${yOffset})`;
           });
@@ -2817,7 +2818,7 @@
             sh = srcW / boxRatio;
             sy = (srcH - sh) / 2;
           }
-          const framingScale = 1.06;
+          const framingScale = 1.15;
           const adjustedW = sw / framingScale;
           const adjustedH = sh / framingScale;
           sx += (sw - adjustedW) / 2;
