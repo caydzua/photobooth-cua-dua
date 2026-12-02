@@ -853,7 +853,11 @@
       height: 100%;
       object-fit: cover;
       object-position: 50% 50%;
-      transform-origin: 50% 50%;
+      transform-origin: 50% 0%;
+    }
+
+    .camera-custom-slot > img {
+      transform: scale(1.06);
     }
 
     .camera-custom-slot-placeholder {
@@ -870,7 +874,7 @@
       height: 100%;
       object-fit: cover;
       object-position: 50% 50%;
-      transform-origin: 50% 50%;
+      transform-origin: 50% 0%;
       display: block;
       transition: transform 0.2s ease;
     }
@@ -1083,6 +1087,8 @@
       height: 100%;
       object-fit: cover;
       object-position: 50% 50%;
+      transform: scale(1.06);
+      transform-origin: 50% 0%;
       display: block;
     }
 
@@ -2598,13 +2604,14 @@
           if (!hasTorch) state.cameraTorchOn = false;
         },
         applyPreviewZoom() {
-          const scale = state.cameraZoomMode === "digital" ? state.cameraZoomValue : 1;
+          const scale = (state.cameraZoomMode === "digital" ? state.cameraZoomValue : 1) * 1.06;
           [
             document.getElementById("cameraVideo"),
             document.getElementById("setupPreviewVideo"),
             ...document.querySelectorAll("#cameraCustomSlots video")
           ].forEach((video) => {
             if (!video) return;
+            video.style.transformOrigin = "50% 0%";
             video.style.transform = `${video.classList.contains("mirror-active") ? "scaleX(-1) " : ""}scale(${scale})`;
           });
         },
@@ -2802,6 +2809,12 @@
             sh = srcW / boxRatio;
             sy = (srcH - sh) / 2;
           }
+          const framingScale = 1.06;
+          const adjustedW = sw / framingScale;
+          const adjustedH = sh / framingScale;
+          sx += (sw - adjustedW) / 2;
+          sw = adjustedW;
+          sh = adjustedH;
           ctx.save();
           if (mirror) {
             ctx.translate(x + w, y);
@@ -3819,7 +3832,7 @@
             const cameraHeight = cameraWidth / frameRatio;
             camMat.style.width = `${cameraWidth}px`;
             camMat.style.marginInline = "auto";
-            camMat.style.marginTop = window.matchMedia("(max-width: 700px)").matches ? "40px" : "0px";
+            camMat.style.marginTop = "0px";
             camMat.style.padding = "0";
             camMat.style.borderRadius = "0";
             camMat.style.boxShadow = "none";
