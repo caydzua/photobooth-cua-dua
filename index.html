@@ -2705,11 +2705,13 @@
           const isPolaroid = cfg.frame === "polaroid";
           const isFilm = cfg.frame === "film";
           const footerH = hasFooter ? (isPolaroid ? 220 : 175) : (isPolaroid ? 130 : 74);
+          const baseFooterH = isPolaroid ? 130 : 74;
+          const footerBalance = footerH - baseFooterH;
 
           if (layoutId === "single") {
             const width = 1200;
             const padX = isFilm ? 96 : 76;
-            const padTop = 76;
+            const padTop = 76 + footerBalance;
             const slotW = width - padX * 2;
             const slotH = Math.round(slotW * 0.75);
             const slots = [{ x: padX, y: padTop, w: slotW, h: slotH }];
@@ -2718,7 +2720,7 @@
           if (layoutId === "strip4") {
             const width = 1200;
             const padX = isFilm ? 105 : 88;
-            const padTop = 86;
+            const padTop = 86 + footerBalance;
             const gap = 42;
             const slotW = width - padX * 2;
             const slotH = Math.round(slotW * (2 / 3));
@@ -2734,7 +2736,7 @@
           if (layoutId === "grid2x2") {
             const width = 1400;
             const padX = isFilm ? 96 : 74;
-            const padTop = 74;
+            const padTop = 74 + footerBalance;
             const gap = 38;
             const slotW = Math.round((width - padX * 2 - gap) / 2);
             const slotH = Math.round(slotW * 0.75);
@@ -2750,7 +2752,7 @@
           if (layoutId === "grid2x3") {
             const width = 1400;
             const padX = isFilm ? 96 : 74;
-            const padTop = 74;
+            const padTop = 74 + footerBalance;
             const gap = 36;
             const slotW = Math.round((width - padX * 2 - gap) / 2);
             const slotH = Math.round(slotW * 0.75);
@@ -2766,7 +2768,7 @@
           // row2: Ngang 2 ảnh
           const width = 1600;
           const padX = isFilm ? 105 : 74;
-          const padTop = 74;
+          const padTop = 74 + footerBalance;
           const gap = 42;
           const slotW = Math.round((width - padX * 2 - gap) / 2);
           const slotH = Math.round(slotW * 0.75);
