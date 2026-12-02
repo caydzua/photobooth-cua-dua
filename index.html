@@ -2392,6 +2392,9 @@
             const videoTrack = stream.getVideoTracks()[0];
             const cameraSettings = videoTrack && videoTrack.getSettings ? videoTrack.getSettings() : {};
             state.facingMode = cameraSettings.facingMode || preferredFacing;
+            // Tự lật gương khi dùng camera trước; camera sau giữ ảnh đúng chiều.
+            state.config.mirror = state.facingMode === "user";
+            Storage.save(state.config);
             if (videoTrack) await this.optimizeTrack(videoTrack);
 
             // Kiểm tra số lượng camera để bật/tắt nút lật camera
@@ -2407,7 +2410,9 @@
             video.srcObject = stream;
             await video.play();
 
+            UI.syncFormInputs();
             UI.syncPreviewVideos();
+            UI.renderWysiwygPreviews();
             UI.updateCameraButtons();
             return true;
           } catch (err) {
