@@ -3783,7 +3783,7 @@
           const camBox = document.getElementById("cameraVideoBox");
           const camVideo = document.getElementById("cameraVideo");
           camMat.style.backgroundColor = cfg.bgColor;
-          const customCameraFrame = Boolean(customFullSpec);
+          const customCameraFrame = false;
           const customCameraSlots = document.getElementById("cameraCustomSlots");
           if (customCameraFrame) {
             const frameRatio = customFullSpec.width / customFullSpec.height;
@@ -3853,9 +3853,9 @@
           camDate.textContent = dateStr;
           camDate.style.color = textColor;
           camDate.style.fontFamily = fontFam;
-          document.getElementById("cameraCaptionBar").style.display = (cfg.caption || cfg.showDate) ? "block" : "none";
+          document.getElementById("cameraCaptionBar").style.display = "none";
 
-          const camPng = document.getElementById("cameraCustomPng");
+          const camPng = document.getElementById("cameraCustomPng"); camPng.style.display = "none";
           if (state.customPngDataUrl) {
             camPng.src = state.customPngDataUrl;
             camPng.classList.remove("hidden");
@@ -3864,7 +3864,7 @@
           }
 
           requestAnimationFrame(() => {
-            const cCanvas = document.getElementById("cameraDecoOverlay");
+            const cCanvas = document.getElementById("cameraDecoOverlay"); cCanvas.style.display = "none";
             const vBox = camBox.getBoundingClientRect();
             if (vBox.width > 0 && vBox.height > 0) {
               cCanvas.width = Math.round(vBox.width * 2);
