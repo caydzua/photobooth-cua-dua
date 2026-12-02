@@ -3819,7 +3819,7 @@
             const cameraHeight = cameraWidth / frameRatio;
             camMat.style.width = `${cameraWidth}px`;
             camMat.style.marginInline = "auto";
-            camMat.style.transform = "translateY(10px)";
+            camMat.style.marginTop = window.matchMedia("(max-width: 700px)").matches ? "40px" : "0px";
             camMat.style.padding = "0";
             camMat.style.borderRadius = "0";
             camMat.style.boxShadow = "none";
@@ -3855,7 +3855,7 @@
           } else {
             camMat.style.width = "";
             camMat.style.marginInline = "";
-            camMat.style.transform = "";
+            camMat.style.marginTop = "";
             camMat.style.padding = isFilm ? "18px 34px 24px" : "18px 18px 24px";
             camMat.style.borderRadius = "14px";
             camMat.style.boxShadow = "";
