@@ -49,14 +49,22 @@
       min-height: 100%;
       font-family: var(--font-ui);
       color: var(--text-main);
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1.45;
+    }
+
+    html {
+      background: transparent;
+    }
+
+    body {
+      min-height: 100vh;
       background-color: var(--bg-app);
       background-image:
         radial-gradient(circle at 12% 10%, rgba(154, 205, 255, 0.40) 0%, transparent 38%),
         radial-gradient(circle at 88% 15%, rgba(255, 255, 255, 0.92) 0%, transparent 40%),
         radial-gradient(circle at 50% 95%, rgba(187, 224, 255, 0.42) 0%, transparent 45%);
       background-attachment: fixed;
-      -webkit-tap-highlight-color: transparent;
-      line-height: 1.45;
     }
 
     button, input, select {
@@ -1372,9 +1380,14 @@
       z-index: 30;
       top: calc(100% + 8px);
       left: 0;
-      min-width: 190px;
-      display: grid;
-      gap: 7px;
+      width: min(560px, calc(100vw - 24px));
+      max-height: min(70vh, 420px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 8px;
       padding: 10px;
       background: #ffffff;
       border: 1px solid #cfe4f4;
@@ -1385,8 +1398,18 @@
       display: none;
     }
     .camera-more-menu .btn {
-      width: 100%;
-      justify-content: flex-start;
+      flex: 1 1 145px;
+      min-width: 0;
+      justify-content: center;
+    }
+    .camera-more-menu .camera-zoom-control {
+      flex: 1 1 100%;
+    }
+    @media (max-width: 640px) {
+      .camera-more-menu {
+        left: auto;
+        right: 0;
+      }
     }
     .camera-zoom-control {
       padding: 9px 11px 6px;
@@ -1456,6 +1479,7 @@
     }
     body[data-theme="dark"] .app-header { background: rgba(25, 38, 53, 0.9); }
     body[data-theme="dark"] .btn-outline,
+    body[data-theme="dark"] .btn-soft,
     body[data-theme="dark"] .option-card,
     body[data-theme="dark"] .filter-pill,
     body[data-theme="dark"] .chip-btn,
@@ -1488,6 +1512,44 @@
     body[data-theme="dark"] .camera-zoom-control { background: #202f3e; border-color: var(--border-soft); }
     body[data-theme="dark"] .camera-custom-slot { background: rgba(28, 42, 56, 0.9); }
     body[data-theme="dark"] .camera-custom-slot-placeholder { background: rgba(28, 42, 56, 0.72); }
+    body[data-theme="dark"] .text-input,
+    body[data-theme="dark"] .select-input {
+      color-scheme: dark;
+      color: var(--text-main);
+      background: #111c27;
+      border-color: #526579;
+    }
+    body[data-theme="dark"] .text-input::placeholder { color: #9aabbb; opacity: 1; }
+    body[data-theme="dark"] .text-input:focus,
+    body[data-theme="dark"] .select-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(102, 181, 240, 0.18);
+    }
+    body[data-theme="dark"] option { color: var(--text-main); background: var(--bg-card); }
+    body[data-theme="dark"] .btn:disabled {
+      opacity: 1;
+      color: #afbdca;
+      background: #2c3c4c;
+      border-color: #455a6d;
+      box-shadow: none;
+    }
+    body[data-theme="dark"] .btn-soft:disabled,
+    body[data-theme="dark"] .btn-outline:disabled {
+      color: #c1ccd6;
+      background: #2c3c4c;
+      border-color: #455a6d;
+    }
+    body[data-theme="dark"] .btn-primary:disabled,
+    body[data-theme="dark"] .btn-secondary:disabled {
+      color: #d5e1ec;
+      background: #36516a;
+    }
+    body[data-theme="dark"] .step-btn:disabled {
+      opacity: 1;
+      color: #91a3b5;
+      background: #1c2936;
+      border-color: #34485b;
+    }
     @media (max-width: 640px) {
       .header-actions { width: 100%; flex-wrap: nowrap; }
       .header-actions .stepper { width: auto; min-width: 0; }
@@ -2673,19 +2735,15 @@
           const cameraLabel = String(track.label || "");
           const isCamoCamera = /camo/i.test(cameraLabel);
           const phoneWebcam = /iriun|droidcam|camo|continuity camera|iphone|android|phone/i.test(cameraLabel);
-          const canTryTorch = hasTorch || (phoneWebcam && typeof track.applyConstraints === "function");
+          const canTryTorch = !isCamoCamera && (hasTorch || (phoneWebcam && typeof track.applyConstraints === "function"));
           flashBtn.classList.toggle("hidden", !canTryTorch);
-          flashBtn.title = isCamoCamera
-            ? "Camo điều khiển flash trong Camo Studio"
-            : hasTorch
+          flashBtn.title = hasTorch
             ? "Bật hoặc tắt đèn flash của camera"
             : phoneWebcam
               ? "Thử điều khiển flash qua webcam điện thoại; tùy ứng dụng webcam hỗ trợ"
               : "";
-          flashBtn.textContent = isCamoCamera
-            ? "⚡ Flash trong Camo Studio"
-            : `⚡ Đèn flash: ${state.cameraTorchOn ? "Bật" : "Tắt"}`;
-          flashBtn.setAttribute("aria-label", isCamoCamera ? "Xem hướng dẫn bật flash trong Camo Studio" : "Điều khiển đèn flash camera");
+          flashBtn.textContent = `⚡ Đèn flash: ${state.cameraTorchOn ? "Bật" : "Tắt"}`;
+          flashBtn.setAttribute("aria-label", "Điều khiển đèn flash camera");
           flashBtn.setAttribute("aria-pressed", String(state.cameraTorchOn));
           if (!canTryTorch) state.cameraTorchOn = false;
         },
@@ -2730,10 +2788,6 @@
           const track = state.stream && state.stream.getVideoTracks()[0];
           if (!track || typeof track.applyConstraints !== "function") {
             if (enabled) UI.showToast("Webcam này không cho trình duyệt điều khiển đèn flash.");
-            return;
-          }
-          if (enabled && /camo/i.test(String(track.label || ""))) {
-            UI.showToast("Camo: mở Camo Studio > Video và bật flash của điện thoại trong mục điều chỉnh camera.");
             return;
           }
           try {
@@ -3194,10 +3248,10 @@
         pickMimeType() {
           if (!this.isSupported() || typeof MediaRecorder.isTypeSupported !== "function") return "";
           const candidates = [
+            "video/webm;codecs=vp8",
             "video/mp4;codecs=avc1",
             "video/mp4",
             "video/webm;codecs=vp9",
-            "video/webm;codecs=vp8",
             "video/webm"
           ];
           return candidates.find((t) => MediaRecorder.isTypeSupported(t)) || "";
@@ -3232,7 +3286,7 @@
               recorder.onerror = () => resolve(null);
             });
 
-            recorder.start(200);
+            recorder.start(1000);
             return {
               stop(discard = false) {
                 if (stopped) return Promise.resolve(null);
@@ -3274,12 +3328,11 @@
           const fallbackImgs = await Promise.all(
             spec.slots.map((_, i) => (state.photos[i] ? Composer.loadImage(state.photos[i]) : Promise.resolve(null)))
           );
-          const videoEls = [];
+          const videoEls = new Array(spec.slots.length).fill(null);
           const items = await Promise.all(
             spec.slots.map(async (_, i) => {
               const clip = state.shotVideos[i];
               if (!clip || !clip.url) {
-                videoEls.push(null);
                 return { source: fallbackImgs[i], mirror: false };
               }
               const vid = document.createElement("video");
@@ -3293,7 +3346,7 @@
                 setTimeout(res, 1200);
               });
               vid.play().catch(() => {});
-              videoEls.push(vid);
+              videoEls[i] = vid;
               return { source: vid, mirror: Boolean(clip.mirrored) };
             })
           );
@@ -3377,6 +3430,7 @@
           const stream = offCanvas.captureStream(30);
           const rec = VideoRecorder.start(stream, false);
           if (!rec) {
+            stream.getTracks().forEach((track) => track.stop());
             videoEls.forEach((v) => v && v.pause());
             btn.disabled = false;
             btn.textContent = oldText;
@@ -3385,16 +3439,21 @@
           }
 
           let active = true;
-          const drawTick = () => {
+          let lastDrawAt = 0;
+          const drawTick = (timestamp) => {
             if (!active) return;
-            Composer.drawFrameToCanvas(offCanvas, scaledSpec, items, true);
+            if (timestamp - lastDrawAt >= 1000 / 30) {
+              Composer.drawFrameToCanvas(offCanvas, scaledSpec, items, true);
+              lastDrawAt = timestamp;
+            }
             requestAnimationFrame(drawTick);
           };
-          drawTick();
+          requestAnimationFrame(drawTick);
 
           await CaptureController.sleep(Math.round(maxDur * 1000));
           active = false;
           const result = await rec.stop(false);
+          stream.getTracks().forEach((track) => track.stop());
           videoEls.forEach((v) => {
             if (v) {
               v.pause();
