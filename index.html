@@ -2670,10 +2670,17 @@
           this.applyPreviewZoom();
 
           const hasTorch = capabilities.torch === true && typeof track.applyConstraints === "function";
-          flashBtn.classList.toggle("hidden", !hasTorch);
+          const phoneWebcam = /iriun|droidcam|camo|continuity camera|iphone|android|phone/i.test(String(track.label || ""));
+          const canTryTorch = hasTorch || (phoneWebcam && typeof track.applyConstraints === "function");
+          flashBtn.classList.toggle("hidden", !canTryTorch);
+          flashBtn.title = hasTorch
+            ? "Bật hoặc tắt đèn flash của camera"
+            : phoneWebcam
+              ? "Thử điều khiển flash qua webcam điện thoại; tùy ứng dụng webcam hỗ trợ"
+              : "";
           flashBtn.textContent = `⚡ Đèn flash: ${state.cameraTorchOn ? "Bật" : "Tắt"}`;
           flashBtn.setAttribute("aria-pressed", String(state.cameraTorchOn));
-          if (!hasTorch) state.cameraTorchOn = false;
+          if (!canTryTorch) state.cameraTorchOn = false;
         },
         applyPreviewZoom() {
           const scale = state.cameraZoomMode === "digital" ? state.cameraZoomValue : 1;
@@ -2714,13 +2721,16 @@
         },
         async setTorch(enabled) {
           const track = state.stream && state.stream.getVideoTracks()[0];
-          if (!track || typeof track.applyConstraints !== "function") return;
+          if (!track || typeof track.applyConstraints !== "function") {
+            if (enabled) UI.showToast("Webcam này không cho trình duyệt điều khiển đèn flash.");
+            return;
+          }
           try {
             await track.applyConstraints({ advanced: [{ torch: Boolean(enabled) }] });
             state.cameraTorchOn = Boolean(enabled);
             this.refreshControls();
           } catch {
-            if (enabled) UI.showToast("Không thể bật đèn flash trên camera này.");
+            if (enabled) UI.showToast("Webcam không nhận lệnh flash từ trình duyệt. Nếu dùng Iriun, thử bật flash trong ứng dụng trên điện thoại.");
           }
         },
         async toggleTorch() {
