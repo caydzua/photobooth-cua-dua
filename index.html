@@ -109,6 +109,8 @@
       place-items: center;
       box-shadow: 0 6px 14px rgba(255, 94, 126, 0.28);
       flex-shrink: 0;
+      font-size: 27px;
+      line-height: 1;
     }
 
     .brand-title {
@@ -1405,6 +1407,91 @@
       margin: 8px 0 2px;
       accent-color: var(--accent);
     }
+    /* Camera chỉ làm khung ngắm; khung và chú thích được ghép vào ảnh kết quả. */
+    .camera-viewport-wrap #cameraCustomSlots,
+    .camera-viewport-wrap #cameraDecoOverlay,
+    .camera-viewport-wrap #cameraCustomPng,
+    .camera-viewport-wrap #cameraCaptionBar {
+      display: none !important;
+    }
+</style>
+<style>
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-actions .stepper { flex: 1; }
+    body[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-app: #101923;
+      --bg-card: #192635;
+      --bg-soft: #263646;
+      --bg-muted: #202d3a;
+      --border-soft: #3a4d60;
+      --border-strong: #51677c;
+      --text-main: #f0f6fc;
+      --text-sub: #bac8d5;
+      --text-light: #8da0b3;
+      --accent: #66b5f0;
+      --accent-hover: #45a0e2;
+      --accent-soft: #243e55;
+      --secondary: #4a9ad0;
+      --secondary-soft: #233d52;
+      --success: #56c58d;
+      --success-soft: #203d34;
+      --warning: #f0b35a;
+      --warning-soft: #443519;
+      --danger: #ff8484;
+      --danger-soft: #47272b;
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.2);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.28);
+      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.38);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(27, 73, 111, 0.38) 0%, transparent 38%),
+        radial-gradient(circle at 88% 15%, rgba(48, 66, 85, 0.3) 0%, transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(31, 76, 111, 0.32) 0%, transparent 45%);
+    }
+    body[data-theme="dark"] .app-header { background: rgba(25, 38, 53, 0.9); }
+    body[data-theme="dark"] .btn-outline,
+    body[data-theme="dark"] .option-card,
+    body[data-theme="dark"] .filter-pill,
+    body[data-theme="dark"] .chip-btn,
+    body[data-theme="dark"] .camera-more-menu,
+    body[data-theme="dark"] .result-mode-btn.active {
+      background: #202f3e;
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+    body[data-theme="dark"] .btn-outline:hover:not(:disabled),
+    body[data-theme="dark"] .btn-soft:hover:not(:disabled) {
+      background: #2a4054;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    body[data-theme="dark"] .setup-preview-stage,
+    body[data-theme="dark"] .result-canvas-wrap {
+      background: linear-gradient(145deg, #1b2a39 0%, #202f3e 100%);
+      border-color: var(--border-strong);
+    }
+    body[data-theme="dark"] .wysiwyg-slot { background: #263646; }
+    body[data-theme="dark"] .wysiwyg-slot-placeholder {
+      color: var(--text-sub);
+      background: linear-gradient(135deg, rgba(39, 57, 74, 0.9), rgba(45, 54, 70, 0.9));
+    }
+    body[data-theme="dark"] .option-card-meta,
+    body[data-theme="dark"] .result-meta-badge { background: rgba(35, 52, 69, 0.92); }
+    body[data-theme="dark"] .frame-thumb { background: #202f3e; }
+    body[data-theme="dark"] .switch-slider { background: #536579; }
+    body[data-theme="dark"] .camera-zoom-control { background: #202f3e; border-color: var(--border-soft); }
+    body[data-theme="dark"] .camera-custom-slot { background: rgba(28, 42, 56, 0.9); }
+    body[data-theme="dark"] .camera-custom-slot-placeholder { background: rgba(28, 42, 56, 0.72); }
+    @media (max-width: 640px) {
+      .header-actions { width: 100%; flex-wrap: nowrap; }
+      .header-actions .stepper { width: auto; min-width: 0; }
+    }
 </style>
 </head>
 <body>
@@ -1418,10 +1505,7 @@
     <header class="app-header">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-            <circle cx="12" cy="13" r="4"></circle>
-          </svg>
+          🌴
         </div>
         <div>
           <h1 class="brand-title">Photobooth của Dừa</h1>
@@ -1429,17 +1513,20 @@
         </div>
       </div>
 
-      <nav class="stepper" aria-label="Quy trình chụp ảnh">
-        <button type="button" class="step-btn active" data-step="1">
-          <span class="step-num">1</span> Cài đặt
-        </button>
-        <button type="button" class="step-btn" data-step="2">
-          <span class="step-num">2</span> Chụp
-        </button>
-        <button type="button" class="step-btn" data-step="3" id="step3NavBtn" disabled>
-          <span class="step-num">3</span> Kết quả
-        </button>
-      </nav>
+      <div class="header-actions">
+        <nav class="stepper" aria-label="Quy trình chụp ảnh">
+          <button type="button" class="step-btn active" data-step="1">
+            <span class="step-num">1</span> Cài đặt
+          </button>
+          <button type="button" class="step-btn" data-step="2">
+            <span class="step-num">2</span> Chụp
+          </button>
+          <button type="button" class="step-btn" data-step="3" id="step3NavBtn" disabled>
+            <span class="step-num">3</span> Kết quả
+          </button>
+        </nav>
+        <button type="button" id="themeToggleBtn" class="btn btn-outline btn-sm" aria-label="Chuyển sang giao diện tối" aria-pressed="false">🌙 Tối</button>
+      </div>
     </header>
 
     <!-- =======================================================================
@@ -1857,6 +1944,7 @@
       };
 
       const DEFAULT_CONFIG = {
+        theme: "light",
         layout: "strip4",
         frame: "polaroid",
         bgColor: "#FFF9F2",
@@ -3467,6 +3555,14 @@
          ======================================================================= */
       const UI = {
         toastTimer: null,
+        applyTheme() {
+          const isDark = state.config.theme === "dark";
+          document.body.dataset.theme = isDark ? "dark" : "light";
+          const button = document.getElementById("themeToggleBtn");
+          button.textContent = isDark ? "☀️ Sáng" : "🌙 Tối";
+          button.setAttribute("aria-label", isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối");
+          button.setAttribute("aria-pressed", String(isDark));
+        },
         showToast(msg) {
           const el = document.getElementById("toastBanner");
           el.textContent = msg;
@@ -3791,7 +3887,7 @@
             ? state.activeTargetSlot
             : firstEmptyCameraSlot >= 0 ? firstEmptyCameraSlot : 0;
           const previewCameraSlot = cameraOutputSpec.slots[previewCameraSlotIndex] || cameraOutputSpec.slots[0];
-          const customCameraFrame = Boolean(customFullSpec);
+          const customCameraFrame = false;
           const customCameraSlots = document.getElementById("cameraCustomSlots");
           if (customCameraFrame) {
             const frameRatio = customFullSpec.width / customFullSpec.height;
@@ -4146,6 +4242,12 @@
          MODULE 11: KHỞI TẠO SỰ KIỆN & PHÍM TẮT TOÀN CỤC
          ======================================================================= */
       function bindEvents() {
+        document.getElementById("themeToggleBtn").addEventListener("click", () => {
+          state.config.theme = state.config.theme === "dark" ? "light" : "dark";
+          UI.applyTheme();
+          Storage.save(state.config);
+        });
+
         // Điều hướng stepper
         document.querySelectorAll(".step-btn").forEach((btn) => {
           btn.addEventListener("click", () => UI.goToStep(Number(btn.dataset.step)));
@@ -4440,6 +4542,7 @@
 
       /* Khởi động ứng dụng */
       function initApp() {
+        UI.applyTheme();
         UI.renderLayoutCards();
         UI.renderFrameCards();
         UI.renderColorPalette();
