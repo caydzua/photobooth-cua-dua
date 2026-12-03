@@ -2670,15 +2670,22 @@
           this.applyPreviewZoom();
 
           const hasTorch = capabilities.torch === true && typeof track.applyConstraints === "function";
-          const phoneWebcam = /iriun|droidcam|camo|continuity camera|iphone|android|phone/i.test(String(track.label || ""));
+          const cameraLabel = String(track.label || "");
+          const isCamoCamera = /camo/i.test(cameraLabel);
+          const phoneWebcam = /iriun|droidcam|camo|continuity camera|iphone|android|phone/i.test(cameraLabel);
           const canTryTorch = hasTorch || (phoneWebcam && typeof track.applyConstraints === "function");
           flashBtn.classList.toggle("hidden", !canTryTorch);
-          flashBtn.title = hasTorch
+          flashBtn.title = isCamoCamera
+            ? "Camo điều khiển flash trong Camo Studio"
+            : hasTorch
             ? "Bật hoặc tắt đèn flash của camera"
             : phoneWebcam
               ? "Thử điều khiển flash qua webcam điện thoại; tùy ứng dụng webcam hỗ trợ"
               : "";
-          flashBtn.textContent = `⚡ Đèn flash: ${state.cameraTorchOn ? "Bật" : "Tắt"}`;
+          flashBtn.textContent = isCamoCamera
+            ? "⚡ Flash trong Camo Studio"
+            : `⚡ Đèn flash: ${state.cameraTorchOn ? "Bật" : "Tắt"}`;
+          flashBtn.setAttribute("aria-label", isCamoCamera ? "Xem hướng dẫn bật flash trong Camo Studio" : "Điều khiển đèn flash camera");
           flashBtn.setAttribute("aria-pressed", String(state.cameraTorchOn));
           if (!canTryTorch) state.cameraTorchOn = false;
         },
@@ -2723,6 +2730,10 @@
           const track = state.stream && state.stream.getVideoTracks()[0];
           if (!track || typeof track.applyConstraints !== "function") {
             if (enabled) UI.showToast("Webcam này không cho trình duyệt điều khiển đèn flash.");
+            return;
+          }
+          if (enabled && /camo/i.test(String(track.label || ""))) {
+            UI.showToast("Camo: mở Camo Studio > Video và bật flash của điện thoại trong mục điều chỉnh camera.");
             return;
           }
           try {
