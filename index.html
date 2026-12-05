@@ -3255,7 +3255,7 @@
         },
         // Trả về { ready, stop(discard) }. Kết quả của stop(): { blob, url, mimeType, mirrored, durationMs }.
         // durationMs đo thực tế vì WebM do MediaRecorder tạo ra thường không có metadata thời lượng (duration = Infinity).
-        start(stream, mirrored, bitrate = 10000000) {
+        start(stream, mirrored, bitrate = 20000000) {
           if (!this.isSupported() || !stream) return null;
           const mimeType = this.pickMimeType();
 
@@ -3784,7 +3784,7 @@
               if (manualFrames) track.requestFrame();
             };
 
-            const rec = VideoRecorder.start(stream, false, 10000000);
+            const rec = VideoRecorder.start(stream, false, 20000000);
             if (!rec) {
               UI.showToast("Không thể khởi tạo bộ ghi video trên trình duyệt này.");
             } else {
