@@ -1757,16 +1757,6 @@
               </label>
             </div>
 
-            <div id="recordDurationRow" style="padding: 10px 12px; background: var(--bg-soft); border-radius: var(--radius-sm); border: 1px solid var(--border-soft);">
-              <div class="field-label" style="margin-bottom: 8px;">Thời lượng quay trước mỗi tấm:</div>
-              <div class="chip-row" id="recordDurationChips">
-                <button type="button" class="chip-btn" data-recsec="2">2s cuối</button>
-                <button type="button" class="chip-btn" data-recsec="3">3s cuối</button>
-                <button type="button" class="chip-btn" data-recsec="5">5s cuối</button>
-                <button type="button" class="chip-btn" data-recsec="0">Cả lúc đếm ngược</button>
-              </div>
-            </div>
-
             <div class="switch-row">
               <span class="switch-label">🪞 Chế độ gương (lật ngang camera)</span>
               <label class="switch">
@@ -2016,7 +2006,6 @@
         countdown: 3,
         interval: 2,
         recordPreShot: true,
-        recordDuration: 3,
         mirror: true,
         sound: true,
         caption: "Kỷ niệm xinh xắn ♡",
@@ -3259,11 +3248,11 @@
         getExt(mimeType) {
           return mimeType && mimeType.includes("mp4") ? "mp4" : "webm";
         },
-        start(stream, mirrored) {
+        start(stream, mirrored, bitrate = 1600000) {
           if (!this.isSupported() || !stream) return null;
           try {
             const mimeType = this.pickMimeType();
-            const options = mimeType ? { mimeType, videoBitsPerSecond: 2500000 } : {};
+            const options = mimeType ? { mimeType, videoBitsPerSecond: bitrate } : { videoBitsPerSecond: bitrate };
             const recorder = new MediaRecorder(stream, options);
             const chunks = [];
             let stopped = false;
@@ -3286,7 +3275,7 @@
               recorder.onerror = () => resolve(null);
             });
 
-            recorder.start(1000);
+            recorder.start();
             return {
               stop(discard = false) {
                 if (stopped) return Promise.resolve(null);
@@ -3397,7 +3386,7 @@
 
           const cfg = state.config;
           const spec = Composer.getLayoutSpec(cfg.layout, cfg);
-          const scale = spec.height > 2000 ? 0.65 : 0.85;
+          const scale = Math.min(0.72, 960 / spec.width, 1800 / spec.height);
           const scaledSpec = {
             width: Math.round(spec.width * scale),
             height: Math.round(spec.height * scale),
@@ -3422,13 +3411,13 @@
             if (v) {
               v.currentTime = 0;
               if (isFinite(v.duration) && v.duration > 0.5) {
-                maxDur = Math.max(maxDur, Math.min(v.duration, 5));
+                maxDur = Math.max(maxDur, Math.min(v.duration, 4.5));
               }
             }
           });
 
-          const stream = offCanvas.captureStream(30);
-          const rec = VideoRecorder.start(stream, false);
+          const stream = offCanvas.captureStream(24);
+          const rec = VideoRecorder.start(stream, false, 1800000);
           if (!rec) {
             stream.getTracks().forEach((track) => track.stop());
             videoEls.forEach((v) => v && v.pause());
@@ -3440,18 +3429,20 @@
 
           let active = true;
           let lastDrawAt = 0;
+          let drawFrameId = 0;
           const drawTick = (timestamp) => {
             if (!active) return;
-            if (timestamp - lastDrawAt >= 1000 / 30) {
+            if (timestamp - lastDrawAt >= 1000 / 24) {
               Composer.drawFrameToCanvas(offCanvas, scaledSpec, items, true);
               lastDrawAt = timestamp;
             }
-            requestAnimationFrame(drawTick);
+            drawFrameId = requestAnimationFrame(drawTick);
           };
-          requestAnimationFrame(drawTick);
+          drawFrameId = requestAnimationFrame(drawTick);
 
           await CaptureController.sleep(Math.round(maxDur * 1000));
           active = false;
+          cancelAnimationFrame(drawFrameId);
           const result = await rec.stop(false);
           stream.getTracks().forEach((track) => track.stop());
           videoEls.forEach((v) => {
@@ -3473,7 +3464,7 @@
             document.body.appendChild(a);
             a.click();
             a.remove();
-            setTimeout(() => URL.revokeObjectURL(result.url), 3000);
+            setTimeout(() => URL.revokeObjectURL(result.url), 30000);
             UI.showToast(`Đã tải Video ghép (.${ext.toUpperCase()})!`);
           } else {
             UI.showToast("Xuất video chưa thành công, hãy thử lại hoặc tải từng clip!");
@@ -3502,11 +3493,12 @@
           const recBadge = document.getElementById("recBadge");
           const seconds = state.config.countdown;
           const shouldRecord = Boolean(state.config.recordPreShot && VideoRecorder.isSupported() && state.stream);
-          const recWindow = state.config.recordDuration === 0 ? seconds : Math.min(seconds, state.config.recordDuration);
-          let recHandle = null;
+          const recHandle = shouldRecord ? VideoRecorder.start(state.stream, Boolean(state.config.mirror)) : null;
+          let capturedClip = null;
 
           overlay.classList.remove("hidden");
           subEl.textContent = label;
+          if (recHandle) recBadge.classList.remove("hidden");
 
           for (let t = seconds; t >= 1; t--) {
             if (state.cancelRequested) {
@@ -3514,11 +3506,6 @@
               recBadge.classList.add("hidden");
               if (recHandle) await recHandle.stop(true);
               return false;
-            }
-
-            if (shouldRecord && !recHandle && t <= recWindow) {
-              recHandle = VideoRecorder.start(state.stream, Boolean(state.config.mirror));
-              if (recHandle) recBadge.classList.remove("hidden");
             }
 
             // Reset animation để số nảy mượt mỗi giây
@@ -3538,6 +3525,8 @@
             return false;
           }
 
+          if (recHandle) capturedClip = await recHandle.stop(false);
+
           this.triggerFlash();
           SoundFX.playShutter();
           const shot = CameraManager.captureRawFrame();
@@ -3547,10 +3536,7 @@
           }
 
           clearSingleShotVideo(slotIdx);
-          if (recHandle) {
-            const clip = await recHandle.stop(false);
-            if (clip) state.shotVideos[slotIdx] = clip;
-          }
+          if (capturedClip) state.shotVideos[slotIdx] = capturedClip;
           return true;
         },
         async startSession(singleSlotIndex = null) {
@@ -3789,7 +3775,6 @@
           document.getElementById("contrastSliderVal").textContent = `${cfg.contrast}%`;
           document.getElementById("customCountdownInput").value = cfg.countdown;
           document.getElementById("recordPreShotToggle").checked = Boolean(cfg.recordPreShot);
-          document.getElementById("recordDurationRow").classList.toggle("hidden", !cfg.recordPreShot);
           document.getElementById("mirrorToggleSetup").checked = Boolean(cfg.mirror);
           document.getElementById("soundToggleSetup").checked = Boolean(cfg.sound);
           document.getElementById("customFrameModeSelect").value = cfg.customPngMode || "full";
@@ -3799,9 +3784,6 @@
           });
           document.querySelectorAll("#intervalChips .chip-btn").forEach((b) => {
             b.classList.toggle("selected", Number(b.dataset.sec) === Number(cfg.interval));
-          });
-          document.querySelectorAll("#recordDurationChips .chip-btn").forEach((b) => {
-            b.classList.toggle("selected", Number(b.dataset.recsec) === Number(cfg.recordDuration));
           });
         },
         // Cập nhật xem trước WYSIWYG ở cả Bước 1 & Bước 2 (không gây nhấp nháy video)
@@ -4487,12 +4469,6 @@
         document.getElementById("recordPreShotToggle").addEventListener("change", (e) => {
           state.config.recordPreShot = e.target.checked;
           UI.onConfigChanged();
-        });
-        document.querySelectorAll("#recordDurationChips .chip-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.config.recordDuration = Number(btn.dataset.recsec);
-            UI.onConfigChanged();
-          });
         });
         document.getElementById("recordCameraBtn").addEventListener("click", () => {
           state.config.recordPreShot = !state.config.recordPreShot;
