@@ -3237,9 +3237,9 @@
         pickMimeType() {
           if (!this.isSupported() || typeof MediaRecorder.isTypeSupported !== "function") return "";
           const candidates = [
-            "video/webm;codecs=vp8",
             "video/mp4;codecs=avc1",
             "video/mp4",
+            "video/webm;codecs=vp8",
             "video/webm;codecs=vp9",
             "video/webm"
           ];
@@ -3248,7 +3248,7 @@
         getExt(mimeType) {
           return mimeType && mimeType.includes("mp4") ? "mp4" : "webm";
         },
-        start(stream, mirrored, bitrate = 1600000) {
+        start(stream, mirrored, bitrate = 5000000) {
           if (!this.isSupported() || !stream) return null;
           try {
             const mimeType = this.pickMimeType();
@@ -3386,7 +3386,7 @@
 
           const cfg = state.config;
           const spec = Composer.getLayoutSpec(cfg.layout, cfg);
-          const scale = Math.min(0.72, 960 / spec.width, 1800 / spec.height);
+          const scale = Math.min(0.9, 1200 / spec.width, 2400 / spec.height);
           const scaledSpec = {
             width: Math.round(spec.width * scale),
             height: Math.round(spec.height * scale),
@@ -3416,8 +3416,9 @@
             }
           });
 
-          const stream = offCanvas.captureStream(24);
-          const rec = VideoRecorder.start(stream, false, 1800000);
+          Composer.drawFrameToCanvas(offCanvas, scaledSpec, items, true);
+          const stream = offCanvas.captureStream(30);
+          const rec = VideoRecorder.start(stream, false, 8000000);
           if (!rec) {
             stream.getTracks().forEach((track) => track.stop());
             videoEls.forEach((v) => v && v.pause());
@@ -3432,7 +3433,7 @@
           let drawFrameId = 0;
           const drawTick = (timestamp) => {
             if (!active) return;
-            if (timestamp - lastDrawAt >= 1000 / 24) {
+            if (timestamp - lastDrawAt >= 1000 / 30) {
               Composer.drawFrameToCanvas(offCanvas, scaledSpec, items, true);
               lastDrawAt = timestamp;
             }
