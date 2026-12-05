@@ -3418,7 +3418,7 @@
 
           Composer.drawFrameToCanvas(offCanvas, scaledSpec, items, true);
           const stream = offCanvas.captureStream(30);
-          const rec = VideoRecorder.start(stream, false, 8000000);
+          const rec = VideoRecorder.start(stream, false, 10000000);
           if (!rec) {
             stream.getTracks().forEach((track) => track.stop());
             videoEls.forEach((v) => v && v.pause());
