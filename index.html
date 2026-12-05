@@ -3248,7 +3248,7 @@
         getExt(mimeType) {
           return mimeType && mimeType.includes("mp4") ? "mp4" : "webm";
         },
-        start(stream, mirrored, bitrate = 5000000) {
+        start(stream, mirrored, bitrate = 10000000) {
           if (!this.isSupported() || !stream) return null;
           try {
             const mimeType = this.pickMimeType();
