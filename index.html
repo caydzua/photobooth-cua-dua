@@ -3,40 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Photobooth của Dừa — Chụp Ảnh Lấy Liền</title>
+  <title>Photobooth Giáng Sinh của Dừa — Chụp Ảnh Lấy Liền</title>
   <style>
     /* =========================================================================
-       1. BIẾN CSS & THIẾT LẬP CƠ BẢN (PHONG CÁCH PASTEL STUDIO HIỆN ĐẠI)
+       1. BIẾN CSS & THIẾT LẬP CƠ BẢN (=== NOEL: BẢNG MÀU GIÁNG SINH ẤM ÁP ===)
        ========================================================================= */
+    /* === NOEL: Bảng màu Giáng Sinh ấm áp (Đỏ Noel, Xanh thông, Vàng kim, Kem tuyết, Nâu cacao) === */
     :root {
-      --bg-app: #f5faff;
-      --bg-card: #ffffff;
-      --bg-soft: #fff2eb;
-      --bg-muted: #f7efe9;
-      --border-soft: #ecdcd2;
-      --border-strong: #dec6b8;
-      --text-main: #2b2320;
-      --text-sub: #766760;
-      --text-light: #a39289;
-      --accent: #1769aa;
-      --accent-hover: #12598f;
-      --accent-soft: #e5f3ff;
-      --secondary: #2d70a6;
-      --secondary-soft: #e8f3fb;
-      --success: #22a06b;
-      --success-soft: #e3fcef;
-      --warning: #d97706;
-      --warning-soft: #fef3c7;
-      --danger: #dc2626;
-      --danger-soft: #fee2e2;
-      --shadow-sm: 0 4px 12px rgba(72, 42, 30, 0.05);
-      --shadow-md: 0 12px 32px rgba(72, 42, 30, 0.08);
-      --shadow-lg: 0 20px 48px rgba(72, 42, 30, 0.12);
+      --bg-app: #FDF3EC;
+      --bg-card: #FFF8F0;
+      --bg-soft: #FAEBE3;
+      --bg-muted: #F3E2D8;
+      --border-soft: #EED5B7;
+      --border-strong: #DFBC84;
+      --text-main: #3B2A26;
+      --text-sub: #7A5C52;
+      --text-light: #A5897E;
+      --accent: #C8102E;
+      --accent-hover: #A30D25;
+      --accent-soft: #FCE8EC;
+      --secondary: #165B33;
+      --secondary-soft: #E6F2EA;
+      --gold: #F4B942;
+      --gold-soft: #FFF4D6;
+      --success: #165B33;
+      --success-soft: #E6F2EA;
+      --warning: #D97706;
+      --warning-soft: #FEF3C7;
+      --danger: #C8102E;
+      --danger-soft: #FCE8EC;
+      --shadow-sm: 0 4px 12px rgba(59, 42, 38, 0.06);
+      --shadow-md: 0 12px 32px rgba(59, 42, 38, 0.09);
+      --shadow-lg: 0 20px 48px rgba(59, 42, 38, 0.14);
       --radius-sm: 12px;
       --radius-md: 18px;
       --radius-lg: 24px;
       --radius-pill: 999px;
       --font-ui: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-display: Georgia, "Brush Script MT", "Times New Roman", serif;
     }
 
     *, *::before, *::after {
@@ -51,19 +55,22 @@
       color: var(--text-main);
       -webkit-tap-highlight-color: transparent;
       line-height: 1.45;
+      overflow-x: hidden;
     }
 
     html {
       background: transparent;
     }
 
+    /* === NOEL: Nền gradient kem–hồng nhạt ấm áp === */
     body {
       min-height: 100vh;
       background-color: var(--bg-app);
       background-image:
-        radial-gradient(circle at 12% 10%, rgba(154, 205, 255, 0.40) 0%, transparent 38%),
-        radial-gradient(circle at 88% 15%, rgba(255, 255, 255, 0.92) 0%, transparent 40%),
-        radial-gradient(circle at 50% 95%, rgba(187, 224, 255, 0.42) 0%, transparent 45%);
+        radial-gradient(circle at 12% 10%, rgba(247, 198, 206, 0.45) 0%, transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(244, 185, 66, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(250, 218, 212, 0.55) 0%, transparent 48%),
+        linear-gradient(175deg, #FDF3EC 0%, #FCEAE5 52%, #FDF6EF 100%);
       background-attachment: fixed;
     }
 
@@ -76,30 +83,166 @@
     }
 
     /* =========================================================================
+       === NOEL: TUYẾT RƠI NHẸ & DÂY ĐÈN NHẤP NHÁY MÉP TRÊN ===
+       ========================================================================= */
+    .noel-snowfall {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -24px;
+      left: var(--x, 50%);
+      width: var(--size, 7px);
+      height: var(--size, 7px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(255, 248, 240, 0.65) 60%, transparent 100%);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.75);
+      opacity: var(--op, 0.75);
+      will-change: transform;
+      animation: noelSnowFall var(--dur, 14s) linear var(--delay, 0s) infinite;
+    }
+
+    body[data-theme="dark"] .snowflake {
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(210, 232, 255, 0.55) 65%, transparent 100%);
+    }
+
+    @keyframes noelSnowFall {
+      0% {
+        transform: translate3d(0, -10px, 0);
+      }
+      50% {
+        transform: translate3d(var(--drift, 24px), 52vh, 0);
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 24px) * -0.5), 106vh, 0);
+      }
+    }
+
+    .noel-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      z-index: 5;
+      pointer-events: none;
+      overflow: hidden;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 8px;
+    }
+
+    .noel-lights::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -10px;
+      right: -10px;
+      height: 8px;
+      border-bottom: 2px solid rgba(22, 91, 51, 0.65);
+      border-radius: 0 0 50% 50%;
+    }
+
+    .noel-bulb {
+      position: relative;
+      width: 9px;
+      height: 12px;
+      margin-top: 6px;
+      border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+      flex-shrink: 0;
+      animation: noelTwinkle 2.4s ease-in-out infinite;
+    }
+
+    .noel-bulb::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 2px;
+      width: 5px;
+      height: 4px;
+      border-radius: 2px 2px 0 0;
+      background: #165B33;
+    }
+
+    .noel-bulb:nth-child(4n+1) {
+      background: #C8102E;
+      box-shadow: 0 0 8px rgba(200, 16, 46, 0.75);
+      animation-delay: 0s;
+    }
+    .noel-bulb:nth-child(4n+2) {
+      background: #F4B942;
+      box-shadow: 0 0 8px rgba(244, 185, 66, 0.85);
+      animation-delay: 0.6s;
+    }
+    .noel-bulb:nth-child(4n+3) {
+      background: #238E51;
+      box-shadow: 0 0 8px rgba(35, 142, 81, 0.75);
+      animation-delay: 1.2s;
+    }
+    .noel-bulb:nth-child(4n) {
+      background: #FFF8F0;
+      box-shadow: 0 0 9px rgba(255, 248, 240, 0.9);
+      animation-delay: 1.8s;
+    }
+
+    @keyframes noelTwinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.9); }
+    }
+
+    /* =========================================================================
        2. BỐ CỤC CHUNG & HEADER / STEPPER
        ========================================================================= */
     .app-shell {
+      position: relative;
+      z-index: 1;
       max-width: 1280px;
       margin: 0 auto;
-      padding: 16px 18px 40px;
+      padding: 26px 18px 40px;
       display: flex;
       flex-direction: column;
       gap: 18px;
     }
 
+    /* === NOEL: Header với viền ruy-băng kẹo gậy đỏ-trắng === */
     .app-header {
-      background: rgba(255, 255, 255, 0.88);
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 248, 240, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border-soft);
+      border: 1.5px solid var(--border-soft);
       border-radius: var(--radius-lg);
-      padding: 14px 20px;
+      padding: 14px 20px 19px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
+    }
+
+    .app-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 5px;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        -45deg,
+        #C8102E 0 11px,
+        #FFF8F0 11px 22px,
+        #165B33 22px 25px,
+        #FFF8F0 25px 36px
+      );
     }
 
     .brand {
@@ -109,20 +252,22 @@
     }
 
     .brand-logo {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 14px;
-      background: linear-gradient(135deg, #ff6b8b 0%, #ff9a8b 100%);
+      background: linear-gradient(135deg, #C8102E 0%, #A30D25 100%);
+      border: 2px solid var(--gold);
       display: grid;
       place-items: center;
-      box-shadow: 0 6px 14px rgba(255, 94, 126, 0.28);
+      box-shadow: 0 6px 16px rgba(200, 16, 46, 0.28);
       flex-shrink: 0;
-      font-size: 27px;
+      font-size: 26px;
       line-height: 1;
     }
 
     .brand-title {
       margin: 0;
+      font-family: var(--font-ui);
       font-size: 1.18rem;
       font-weight: 800;
       letter-spacing: -0.02em;
@@ -131,7 +276,8 @@
 
     .brand-sub {
       margin: 2px 0 0;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 600;
       color: var(--text-sub);
       display: flex;
       align-items: center;
@@ -158,7 +304,7 @@
       background: var(--bg-soft);
       padding: 5px;
       border-radius: var(--radius-pill);
-      border: 1px solid var(--border-soft);
+      border: 1.5px solid var(--border-soft);
     }
 
     .step-btn {
@@ -172,7 +318,7 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       transition: all 0.2s ease;
       white-space: nowrap;
     }
@@ -187,22 +333,37 @@
       display: grid;
       place-items: center;
       font-weight: 800;
+      flex-shrink: 0;
     }
 
+    /* === NOEL: Bước đang chọn nền đỏ Noel, chữ trắng, vòng số vàng kim === */
     .step-btn.active {
-      background: var(--bg-card);
-      color: var(--accent);
-      box-shadow: var(--shadow-sm);
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(200, 16, 46, 0.28);
     }
 
     .step-btn.active .step-num {
-      background: var(--accent);
-      color: #ffffff;
+      background: var(--gold);
+      color: #3B2A26;
+    }
+
+    /* === NOEL: Bước đã xong xanh thông + dấu ✓ === */
+    .step-btn.done {
+      background: var(--secondary-soft);
+      color: var(--secondary);
     }
 
     .step-btn.done .step-num {
-      background: var(--success);
+      background: var(--secondary);
       color: #ffffff;
+      font-size: 0;
+    }
+
+    .step-btn.done .step-num::after {
+      content: "✓";
+      font-size: 0.78rem;
+      line-height: 1;
     }
 
     .step-btn:disabled {
@@ -210,8 +371,20 @@
       cursor: not-allowed;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-actions .stepper {
+      flex: 1;
+    }
+
     /* =========================================================================
-       3. THÀNH PHẦN NÚT & FORM DÙNG CHUNG
+       3. THÀNH PHẦN NÚT & FORM DÙNG CHUNG (=== NOEL: THẺ & NÚT GIÁNG SINH ===)
        ========================================================================= */
     .btn {
       border: none;
@@ -225,7 +398,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: transform 0.14s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background-color 0.2s ease, filter 0.2s ease;
       text-decoration: none;
       user-select: none;
     }
@@ -240,43 +413,75 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #ff5e7e 0%, #ff7b6b 100%);
+      background: linear-gradient(135deg, #C8102E 0%, #A30D25 100%);
       color: #ffffff;
-      box-shadow: 0 8px 20px rgba(255, 94, 126, 0.28);
+      box-shadow: 0 8px 20px rgba(200, 16, 46, 0.28);
+      border: 1px solid rgba(244, 185, 66, 0.35);
     }
 
     .btn-primary:hover:not(:disabled) {
-      box-shadow: 0 10px 24px rgba(255, 94, 126, 0.36);
-      filter: brightness(1.03);
+      box-shadow: 0 10px 24px rgba(200, 16, 46, 0.38);
+      filter: brightness(1.07);
+    }
+
+    /* === NOEL: Nút "Sang bước chụp ảnh" nhấp nhô/lấp lánh nhẹ === */
+    #goToCaptureBtn {
+      position: relative;
+      overflow: hidden;
+      animation: noelFloatBtn 3.2s ease-in-out infinite;
+    }
+
+    #goToCaptureBtn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(110deg, transparent 0%, rgba(255, 248, 240, 0.28) 50%, transparent 100%);
+      pointer-events: none;
+      animation: noelSheen 3.8s ease-in-out infinite;
+    }
+
+    @keyframes noelFloatBtn {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    @keyframes noelSheen {
+      0%, 60% { left: -120%; }
+      100% { left: 160%; }
     }
 
     .btn-secondary {
-      background: var(--secondary);
+      background: linear-gradient(135deg, #165B33 0%, #1E7543 100%);
       color: #ffffff;
-      box-shadow: 0 8px 18px rgba(123, 107, 242, 0.24);
+      box-shadow: 0 8px 18px rgba(22, 91, 51, 0.25);
     }
 
     .btn-secondary:hover:not(:disabled) {
-      filter: brightness(1.05);
+      filter: brightness(1.07);
     }
 
     .btn-soft {
-      background: var(--bg-soft);
+      background: var(--bg-card);
       color: var(--text-main);
-      border: 1px solid var(--border-soft);
+      border: 1.5px solid var(--border-strong);
     }
 
     .btn-soft:hover:not(:disabled) {
-      background: #ffe8db;
+      background: var(--gold-soft);
+      border-color: var(--gold);
     }
 
     .btn-outline {
-      background: #ffffff;
+      background: var(--bg-card);
       color: var(--text-main);
       border: 1.5px solid var(--border-strong);
     }
 
     .btn-outline:hover:not(:disabled) {
+      background: var(--gold-soft);
       border-color: var(--accent);
       color: var(--accent);
     }
@@ -284,6 +489,7 @@
     .btn-danger-soft {
       background: var(--danger-soft);
       color: var(--danger);
+      border: 1px solid rgba(200, 16, 46, 0.22);
     }
 
     .btn-sm {
@@ -309,12 +515,40 @@
       color: var(--text-sub);
     }
 
+    /* === NOEL: Thẻ nền kem, viền vàng nhạt, góc trên trang trí bông tuyết/lá nhựa ruồi === */
     .card {
+      position: relative;
       background: var(--bg-card);
-      border: 1px solid var(--border-soft);
+      border: 1.5px solid var(--border-soft);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-md);
       padding: 20px;
+    }
+
+    .card::before,
+    .card::after {
+      position: absolute;
+      top: 9px;
+      font-size: 0.85rem;
+      line-height: 1;
+      opacity: 0.72;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card::before {
+      content: "❄️";
+      left: 11px;
+    }
+
+    .card::after {
+      content: "✨";
+      right: 11px;
+    }
+
+    .card.is-fullscreen::before,
+    .card.is-fullscreen::after {
+      display: none;
     }
 
     .section-title {
@@ -341,18 +575,19 @@
       padding: 9px 13px;
       border-radius: var(--radius-sm);
       border: 1.5px solid var(--border-soft);
-      background: #fffdfb;
+      background: #FFFDF9;
       color: var(--text-main);
       font-size: 0.93rem;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .text-input:focus, .select-input:focus {
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.12);
     }
 
-    /* Toggle Switch */
+    /* Toggle Switch — === NOEL: Bật = Xanh thông, thumb bông tuyết === */
     .switch-row {
       display: flex;
       align-items: center;
@@ -371,7 +606,7 @@
 
     .switch {
       position: relative;
-      width: 48px;
+      width: 50px;
       height: 28px;
       flex-shrink: 0;
     }
@@ -385,31 +620,37 @@
     .switch-slider {
       position: absolute;
       inset: 0;
-      background: #d8c6bc;
+      background: #D8C1B4;
       border-radius: 999px;
       cursor: pointer;
       transition: background 0.2s;
+      border: 1px solid rgba(244, 185, 66, 0.45);
     }
 
     .switch-slider::before {
-      content: "";
+      content: "❄";
       position: absolute;
       width: 22px;
       height: 22px;
-      left: 3px;
-      top: 3px;
+      left: 2px;
+      top: 2px;
       background: #ffffff;
+      color: var(--secondary);
+      font-size: 12px;
+      line-height: 22px;
+      text-align: center;
       border-radius: 50%;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
       transition: transform 0.2s;
     }
 
     .switch input:checked + .switch-slider {
-      background: var(--accent);
+      background: var(--secondary);
     }
 
     .switch input:checked + .switch-slider::before {
-      transform: translateX(20px);
+      transform: translateX(22px);
+      color: var(--accent);
     }
 
     /* =========================================================================
@@ -430,10 +671,17 @@
       gap: 14px;
     }
 
+    /* === NOEL: Sân khấu xem trước kem chấm tuyết, viền vàng đứt nét, góc có đèn === */
     .setup-preview-stage {
-      background: linear-gradient(145deg, #f8eee7 0%, #f1e4dc 100%);
+      background-color: #FFF5EC;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.95) 2px, transparent 2px),
+        radial-gradient(rgba(244, 185, 66, 0.22) 1.5px, transparent 1.5px),
+        linear-gradient(145deg, #FFF8F0 0%, #FBECE3 100%);
+      background-size: 28px 28px, 42px 42px, 100% 100%;
+      background-position: 0 0, 14px 14px, 0 0;
       border-radius: var(--radius-md);
-      padding: 18px;
+      padding: 20px 18px;
       min-height: 360px;
       display: flex;
       flex-direction: column;
@@ -441,14 +689,34 @@
       justify-content: center;
       position: relative;
       overflow: hidden;
-      border: 1px dashed var(--border-strong);
+      border: 2px dashed var(--gold);
+    }
+
+    .setup-preview-stage::before,
+    .setup-preview-stage::after {
+      content: "🎄 ✨";
+      position: absolute;
+      top: 8px;
+      font-size: 0.85rem;
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .setup-preview-stage::before {
+      left: 10px;
+      content: "✨ 🔔";
+    }
+
+    .setup-preview-stage::after {
+      right: 10px;
+      content: "🔔 ✨";
     }
 
     /* Khung WYSIWYG giả lập bố cục trực tiếp ở Bước 1 */
     .wysiwyg-frame-box {
       position: relative;
       border-radius: 10px;
-      box-shadow: 0 14px 34px rgba(45, 25, 20, 0.16);
+      box-shadow: 0 14px 34px rgba(59, 42, 38, 0.18);
       overflow: hidden;
       transition: background-color 0.25s ease;
       max-width: 100%;
@@ -463,7 +731,7 @@
     .wysiwyg-slot {
       position: relative;
       overflow: hidden;
-      background: #e6d8cf;
+      background: #EADBD2;
       border-radius: 6px;
       aspect-ratio: 4 / 3;
       display: grid;
@@ -493,7 +761,7 @@
       font-size: 0.76rem;
       font-weight: 700;
       color: var(--text-sub);
-      background: linear-gradient(135deg, rgba(255,255,255,0.6), rgba(255,235,230,0.7));
+      background: linear-gradient(135deg, rgba(255,255,255,0.68), rgba(250,235,227,0.85));
     }
 
     .wysiwyg-deco-canvas {
@@ -531,7 +799,7 @@
 
     .wysiwyg-date-text {
       font-size: 0.7rem;
-      opacity: 0.78;
+      opacity: 0.8;
       margin-top: 2px;
     }
 
@@ -559,10 +827,16 @@
       transition: all 0.2s;
     }
 
+    .tab-pill:hover:not(.active) {
+      border-color: var(--gold);
+    }
+
+    /* === NOEL: Tab-pill đang chọn đỏ Noel + viền vàng === */
     .tab-pill.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
+      background: var(--accent);
+      border-color: var(--gold);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(200, 16, 46, 0.24);
     }
 
     /* Chọn Layout */
@@ -573,8 +847,9 @@
     }
 
     .option-card {
+      position: relative;
       border: 2px solid var(--border-soft);
-      background: #fffdfb;
+      background: #FFFDF9;
       border-radius: var(--radius-md);
       padding: 12px 10px;
       cursor: pointer;
@@ -587,14 +862,33 @@
     }
 
     .option-card:hover {
-      border-color: var(--border-strong);
+      border-color: var(--gold);
       transform: translateY(-2px);
     }
 
+    /* === NOEL: Option-card khi chọn: viền vàng kim dày + dấu tích đỏ === */
     .option-card.selected {
-      border-color: var(--accent);
+      border: 2.5px solid var(--gold);
       background: var(--accent-soft);
-      box-shadow: 0 6px 16px rgba(23, 105, 170, 0.16);
+      box-shadow: 0 6px 16px rgba(200, 16, 46, 0.16);
+    }
+
+    .option-card.selected::after {
+      content: "✓";
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(200, 16, 46, 0.35);
     }
 
     .option-card-title {
@@ -607,7 +901,7 @@
       font-size: 0.75rem;
       font-weight: 700;
       color: var(--text-sub);
-      background: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.82);
       padding: 2px 8px;
       border-radius: var(--radius-pill);
     }
@@ -623,7 +917,7 @@
       width: 68px;
       height: 52px;
       border-radius: 8px;
-      background: #fff6f0;
+      background: #FFF8F0;
       border: 1px solid var(--border-soft);
       display: grid;
       place-items: center;
@@ -653,7 +947,7 @@
     }
 
     .color-swatch.selected {
-      box-shadow: 0 0 0 3px var(--accent);
+      box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px var(--accent);
       transform: scale(1.08);
     }
 
@@ -680,18 +974,20 @@
 
     .filter-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
       gap: 9px;
     }
 
     .filter-pill {
+      position: relative;
       border: 1.5px solid var(--border-soft);
-      background: #fffdfb;
+      background: #FFFDF9;
       border-radius: var(--radius-sm);
       padding: 9px 10px;
       cursor: pointer;
       font-weight: 700;
       font-size: 0.84rem;
+      color: var(--text-main);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -699,9 +995,10 @@
     }
 
     .filter-pill.selected {
-      border-color: var(--accent);
+      border: 2px solid var(--gold);
       background: var(--accent-soft);
       color: var(--accent);
+      box-shadow: 0 4px 12px rgba(200, 16, 46, 0.12);
     }
 
     .filter-dot {
@@ -709,7 +1006,7 @@
       height: 18px;
       border-radius: 50%;
       flex-shrink: 0;
-      border: 1px solid rgba(0,0,0,0.12);
+      border: 1px solid rgba(0,0,0,0.14);
     }
 
     .slider-group {
@@ -734,9 +1031,38 @@
       margin-bottom: 6px;
     }
 
+    /* === NOEL: Thanh trượt range thumb đỏ viền vàng, track kem === */
     input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
       width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
       accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--gold);
+      box-shadow: 0 2px 6px rgba(200, 16, 46, 0.35);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--gold);
+      box-shadow: 0 2px 6px rgba(200, 16, 46, 0.35);
       cursor: pointer;
     }
 
@@ -754,7 +1080,8 @@
       padding: 7px 14px;
       border-radius: var(--radius-pill);
       border: 1.5px solid var(--border-soft);
-      background: #fffdfb;
+      background: #FFFDF9;
+      color: var(--text-main);
       font-weight: 800;
       font-size: 0.88rem;
       cursor: pointer;
@@ -763,7 +1090,7 @@
 
     .chip-btn.selected {
       background: var(--accent);
-      border-color: var(--accent);
+      border-color: var(--gold);
       color: #ffffff;
     }
 
@@ -785,7 +1112,7 @@
     }
 
     .camera-stage-card.is-fullscreen {
-      background: #1a1514;
+      background: #0F1B2D;
       border-radius: 0;
       padding: 18px;
       justify-content: center;
@@ -798,14 +1125,15 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      background: #231d1b;
+      background: #1B1312;
+      border: 2px solid rgba(244, 185, 66, 0.45);
       border-radius: var(--radius-md);
       padding: 18px;
       min-height: 360px;
       overflow: hidden;
     }
 
-    /* Khung ảnh bọc camera trực tiếp (What You See Is What You Get) */
+    /* Khung ảnh bọc camera trực tiếp */
     .camera-wysiwyg-mat {
       position: relative;
       padding: 18px 18px 26px;
@@ -860,7 +1188,7 @@
 
     .camera-custom-slot-placeholder {
       padding: 6px;
-      color: #766760;
+      color: var(--text-sub);
       font-size: clamp(0.65rem, 2.2vw, 0.9rem);
       font-weight: 700;
       text-align: center;
@@ -931,7 +1259,15 @@
       z-index: 6;
     }
 
-    /* Overlay Đếm ngược & Flash */
+    /* Camera chỉ làm khung ngắm; khung và chú thích được ghép vào ảnh kết quả. */
+    .camera-viewport-wrap #cameraCustomSlots,
+    .camera-viewport-wrap #cameraDecoOverlay,
+    .camera-viewport-wrap #cameraCustomPng,
+    .camera-viewport-wrap #cameraCaptionBar {
+      display: none !important;
+    }
+
+    /* === NOEL: Overlay Đếm ngược glow đỏ + vàng & Flash === */
     .countdown-overlay {
       position: absolute;
       inset: 0;
@@ -940,7 +1276,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(20, 12, 12, 0.28);
+      background: rgba(15, 27, 45, 0.34);
       backdrop-filter: blur(2px);
       pointer-events: none;
     }
@@ -949,19 +1285,26 @@
       font-size: clamp(4.5rem, 13vw, 8.5rem);
       font-weight: 900;
       color: #ffffff;
-      text-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), 0 0 28px rgba(255, 94, 126, 0.7);
+      text-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.5),
+        0 0 24px rgba(200, 16, 46, 0.92),
+        0 0 42px rgba(244, 185, 66, 0.85);
       animation: popCount 0.85s cubic-bezier(0.22, 1, 0.36, 1);
       line-height: 1;
     }
 
     .countdown-sub {
-      margin-top: 10px;
-      background: rgba(0, 0, 0, 0.58);
+      margin-top: 12px;
+      background: rgba(200, 16, 46, 0.88);
+      border: 1.5px solid var(--gold);
       color: #ffffff;
       padding: 6px 16px;
       border-radius: var(--radius-pill);
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      max-width: 90%;
     }
 
     @keyframes popCount {
@@ -988,13 +1331,41 @@
       100% { opacity: 0; }
     }
 
+    /* === NOEL: Hạt lấp lánh nhẹ khi bấm máy / vào bước kết quả === */
+    .noel-sparkle-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .noel-sparkle-particle {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+      will-change: transform, opacity;
+      animation: noelBurst var(--dur, 2.2s) cubic-bezier(0.2, 0.8, 0.25, 1) forwards;
+    }
+
+    @keyframes noelBurst {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(0.6) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--tx, 0px), var(--ty, 140px), 0) scale(1.15) rotate(var(--rot, 180deg));
+      }
+    }
+
     /* Lỗi Camera */
     .camera-error-box {
       position: absolute;
       inset: 0;
       z-index: 12;
-      background: rgba(28, 22, 20, 0.94);
-      color: #ffffff;
+      background: rgba(15, 27, 45, 0.95);
+      color: #FFF1E6;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1008,8 +1379,9 @@
       width: 58px;
       height: 58px;
       border-radius: 50%;
-      background: rgba(255, 94, 126, 0.18);
-      color: #ff859d;
+      background: rgba(200, 16, 46, 0.24);
+      border: 1.5px solid var(--gold);
+      color: #F4B942;
       display: grid;
       place-items: center;
       font-size: 1.7rem;
@@ -1029,6 +1401,75 @@
       gap: 8px;
     }
 
+    .camera-more {
+      position: relative;
+    }
+
+    .camera-more > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .camera-more > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .camera-more-menu {
+      position: absolute;
+      z-index: 30;
+      top: calc(100% + 8px);
+      left: 0;
+      width: min(560px, calc(100vw - 24px));
+      max-height: min(70vh, 420px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 8px;
+      padding: 10px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .camera-more:not([open]) .camera-more-menu {
+      display: none;
+    }
+
+    .camera-more-menu .btn {
+      flex: 1 1 145px;
+      min-width: 0;
+      justify-content: center;
+    }
+
+    .camera-more-menu .camera-zoom-control {
+      flex: 1 1 100%;
+    }
+
+    .camera-zoom-control {
+      padding: 9px 11px 6px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+    }
+
+    .camera-zoom-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    #cameraZoomSlider {
+      width: 100%;
+      margin: 8px 0 2px;
+      accent-color: var(--accent);
+    }
+
     /* Bảng tiến độ các tấm đã chụp */
     .slots-panel {
       display: flex;
@@ -1042,6 +1483,7 @@
       gap: 6px;
       background: var(--secondary-soft);
       color: var(--secondary);
+      border: 1px solid rgba(22, 91, 51, 0.25);
       font-weight: 800;
       font-size: 0.85rem;
       padding: 4px 12px;
@@ -1054,10 +1496,11 @@
       gap: 10px;
     }
 
+    /* === NOEL: Ô ảnh viền vàng, nhãn kiểu thẻ quà === */
     .captured-slot-card {
       position: relative;
       border-radius: var(--radius-sm);
-      border: 2px dashed var(--border-strong);
+      border: 2px dashed var(--gold);
       background: var(--bg-soft);
       aspect-ratio: 4 / 3;
       overflow: hidden;
@@ -1070,7 +1513,7 @@
 
     .captured-slot-card.filled {
       border-style: solid;
-      border-color: var(--success);
+      border-color: var(--secondary);
     }
 
     .captured-slot-card.active-target {
@@ -1090,36 +1533,39 @@
       position: absolute;
       top: 6px;
       left: 6px;
-      background: rgba(30, 24, 22, 0.72);
-      color: #ffffff;
+      background: #FFF8F0;
+      color: #C8102E;
+      border: 1px solid #F4B942;
       font-size: 0.72rem;
       font-weight: 800;
-      padding: 2px 7px;
-      border-radius: var(--radius-pill);
+      padding: 2px 8px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(59, 42, 38, 0.16);
     }
 
     .slot-retake-btn {
       position: absolute;
       bottom: 6px;
       right: 6px;
-      border: none;
-      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--gold);
+      background: rgba(255, 248, 240, 0.96);
       color: var(--text-main);
       font-size: 0.72rem;
       font-weight: 800;
       padding: 4px 9px;
       border-radius: var(--radius-pill);
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
     }
 
     .slot-retake-btn:hover {
       background: var(--accent);
+      border-color: var(--accent);
       color: #ffffff;
     }
 
     /* =========================================================================
-       6. BƯỚC 3: KẾT QUẢ & XUẤT ẢNH
+       6. BƯỚC 3: KẾT QUẢ & XUẤT ẢNH (=== NOEL: HỘP QUÀ GIÁNG SINH ===)
        ========================================================================= */
     .result-grid {
       display: grid;
@@ -1129,15 +1575,31 @@
     }
 
     .result-canvas-wrap {
-      background: linear-gradient(145deg, #f6ebe3 0%, #ede0d7 100%);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, #FFF5EA 0%, #F8E5DA 100%);
+      border: 2.5px solid var(--gold);
       border-radius: var(--radius-md);
-      padding: 22px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       min-height: 420px;
       gap: 12px;
+      box-shadow: inset 0 0 0 4px rgba(255, 248, 240, 0.75);
+    }
+
+    .result-canvas-wrap::after {
+      content: "🎀";
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      font-size: 1.9rem;
+      line-height: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 6px rgba(200, 16, 46, 0.28));
+      transform: rotate(12deg);
     }
 
     .result-preview-img {
@@ -1154,7 +1616,8 @@
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--text-sub);
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 248, 240, 0.92);
+      border: 1px solid var(--border-soft);
       padding: 5px 12px;
       border-radius: var(--radius-pill);
     }
@@ -1174,7 +1637,8 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: rgba(20, 12, 12, 0.72);
+      background: rgba(15, 27, 45, 0.78);
+      border: 1px solid rgba(244, 185, 66, 0.45);
       color: #ffffff;
       padding: 5px 12px;
       border-radius: var(--radius-pill);
@@ -1188,8 +1652,8 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: #ff3b5c;
-      box-shadow: 0 0 8px #ff3b5c;
+      background: #C8102E;
+      box-shadow: 0 0 8px #ff4d6d;
       animation: recPulse 0.9s infinite ease-in-out;
     }
 
@@ -1202,7 +1666,7 @@
       position: absolute;
       top: 6px;
       right: 6px;
-      background: rgba(123, 107, 242, 0.9);
+      background: rgba(22, 91, 51, 0.92);
       color: #ffffff;
       font-size: 0.68rem;
       font-weight: 800;
@@ -1232,8 +1696,8 @@
     }
 
     .result-mode-btn.active {
-      background: #ffffff;
-      color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
       box-shadow: var(--shadow-sm);
     }
 
@@ -1256,8 +1720,9 @@
       bottom: 22px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: #2b2320;
-      color: #ffffff;
+      background: #3B2A26;
+      border: 1.5px solid var(--gold);
+      color: #FFF8F0;
       padding: 11px 20px;
       border-radius: var(--radius-pill);
       font-weight: 700;
@@ -1267,6 +1732,8 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: calc(100vw - 24px);
+      text-align: center;
     }
 
     .toast-banner.show {
@@ -1275,7 +1742,201 @@
     }
 
     /* =========================================================================
-       7. RESPONSIVE (ĐIỆN THOẠI & MÁY TÍNH BẢNG)
+       7. CHẾ ĐỘ TỐI (=== NOEL: NỀN XANH ĐÊM #0F1B2D -> #14263B ===)
+       ========================================================================= */
+    body[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-app: #0F1B2D;
+      --bg-card: #1B2A3F;
+      --bg-soft: #22354E;
+      --bg-muted: #162438;
+      --border-soft: rgba(244, 185, 66, 0.30);
+      --border-strong: rgba(244, 185, 66, 0.54);
+      --text-main: #FFF1E6;
+      --text-sub: #D6C3B8;
+      --text-light: #A5978E;
+      --accent: #C8102E;
+      --accent-hover: #A30D25;
+      --accent-soft: rgba(200, 16, 46, 0.26);
+      --secondary: #1E7A45;
+      --secondary-soft: rgba(22, 91, 51, 0.36);
+      --success: #4ADE80;
+      --success-soft: rgba(22, 91, 51, 0.42);
+      --warning: #F4B942;
+      --warning-soft: rgba(244, 185, 66, 0.2);
+      --danger: #FF758F;
+      --danger-soft: rgba(200, 16, 46, 0.28);
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
+      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.46);
+      background-color: #0F1B2D;
+      background-image:
+        radial-gradient(circle at 14% 12%, rgba(200, 16, 46, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 86% 14%, rgba(244, 185, 66, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(22, 91, 51, 0.20) 0%, transparent 46%),
+        linear-gradient(165deg, #0F1B2D 0%, #14263B 100%);
+    }
+
+    body[data-theme="dark"] .app-header {
+      background: rgba(27, 42, 63, 0.92);
+    }
+
+    body[data-theme="dark"] .step-btn.done {
+      background: rgba(22, 91, 51, 0.45);
+      color: #B7F4CE;
+    }
+
+    body[data-theme="dark"] .step-btn.done .step-num {
+      background: #1E7A45;
+      color: #ffffff;
+    }
+
+    body[data-theme="dark"] .btn-outline,
+    body[data-theme="dark"] .btn-soft,
+    body[data-theme="dark"] .option-card,
+    body[data-theme="dark"] .filter-pill,
+    body[data-theme="dark"] .chip-btn,
+    body[data-theme="dark"] .camera-more-menu {
+      background: #22354E;
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    body[data-theme="dark"] .option-card.selected,
+    body[data-theme="dark"] .filter-pill.selected {
+      background: rgba(200, 16, 46, 0.28);
+      color: #FFF1E6;
+      border-color: var(--gold);
+    }
+
+    body[data-theme="dark"] .chip-btn.selected,
+    body[data-theme="dark"] .result-mode-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--gold);
+    }
+
+    body[data-theme="dark"] .btn-outline:hover:not(:disabled),
+    body[data-theme="dark"] .btn-soft:hover:not(:disabled) {
+      background: #2B4260;
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    body[data-theme="dark"] .setup-preview-stage {
+      background-color: #162438;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.22) 1.5px, transparent 1.5px),
+        linear-gradient(145deg, #162438 0%, #1E324D 100%);
+      background-size: 28px 28px, 100% 100%;
+      border-color: var(--gold);
+    }
+
+    body[data-theme="dark"] .result-canvas-wrap {
+      background: linear-gradient(145deg, #162438 0%, #1E324D 100%);
+      border-color: var(--gold);
+      box-shadow: inset 0 0 0 4px rgba(244, 185, 66, 0.14);
+    }
+
+    body[data-theme="dark"] .wysiwyg-slot {
+      background: #253A54;
+    }
+
+    body[data-theme="dark"] .wysiwyg-slot-placeholder {
+      color: var(--text-sub);
+      background: linear-gradient(135deg, rgba(34, 53, 78, 0.92), rgba(27, 42, 63, 0.92));
+    }
+
+    body[data-theme="dark"] .option-card-meta,
+    body[data-theme="dark"] .result-meta-badge {
+      background: rgba(20, 35, 56, 0.92);
+      color: var(--text-sub);
+    }
+
+    body[data-theme="dark"] .frame-thumb {
+      background: #1B2A3F;
+    }
+
+    body[data-theme="dark"] .switch-slider {
+      background: #425975;
+    }
+
+    body[data-theme="dark"] .progress-pill {
+      background: rgba(22, 91, 51, 0.45);
+      color: #B7F4CE;
+      border-color: rgba(74, 222, 128, 0.3);
+    }
+
+    body[data-theme="dark"] .camera-zoom-control {
+      background: #1B2A3F;
+      border-color: var(--border-soft);
+    }
+
+    body[data-theme="dark"] .camera-custom-slot {
+      background: rgba(27, 42, 63, 0.9);
+    }
+
+    body[data-theme="dark"] .camera-custom-slot-placeholder {
+      background: rgba(27, 42, 63, 0.72);
+    }
+
+    body[data-theme="dark"] .text-input,
+    body[data-theme="dark"] .select-input {
+      color-scheme: dark;
+      color: var(--text-main);
+      background: #0F1B2D;
+      border-color: var(--border-strong);
+    }
+
+    body[data-theme="dark"] .text-input::placeholder {
+      color: #A7988F;
+      opacity: 1;
+    }
+
+    body[data-theme="dark"] .text-input:focus,
+    body[data-theme="dark"] .select-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(244, 185, 66, 0.22);
+    }
+
+    body[data-theme="dark"] option {
+      color: var(--text-main);
+      background: var(--bg-card);
+    }
+
+    body[data-theme="dark"] input[type="range"] {
+      background: #0F1B2D;
+    }
+
+    body[data-theme="dark"] .btn:disabled {
+      opacity: 1;
+      color: #B4A8A1;
+      background: #263952;
+      border-color: #3E5573;
+      box-shadow: none;
+    }
+
+    body[data-theme="dark"] .btn-soft:disabled,
+    body[data-theme="dark"] .btn-outline:disabled {
+      color: #C4B8B1;
+      background: #263952;
+      border-color: #3E5573;
+    }
+
+    body[data-theme="dark"] .btn-primary:disabled,
+    body[data-theme="dark"] .btn-secondary:disabled {
+      color: #E3D7D0;
+      background: #4B2834;
+    }
+
+    body[data-theme="dark"] .step-btn:disabled {
+      opacity: 1;
+      color: #8F9DB0;
+      background: #172538;
+    }
+
+    /* =========================================================================
+       8. RESPONSIVE (ĐIỆN THOẠI & MÁY TÍNH BẢNG) & PREFERS-REDUCED-MOTION
        ========================================================================= */
     @media (max-width: 980px) {
       .setup-grid,
@@ -1291,24 +1952,52 @@
 
     @media (max-width: 640px) {
       .app-shell {
-        padding: 10px 10px 30px;
+        padding: 22px 10px 30px;
         gap: 12px;
       }
 
       .app-header {
-        padding: 12px 14px;
+        padding: 12px 12px 17px;
       }
 
-      .stepper {
+      .brand-title {
+        font-size: 1.12rem;
+      }
+
+      .header-actions {
         width: 100%;
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+
+      .header-actions .stepper {
+        width: auto;
+        min-width: 0;
+        flex: 1;
         justify-content: space-between;
+        padding: 4px;
+        gap: 3px;
       }
 
       .step-btn {
         flex: 1;
         justify-content: center;
-        padding: 8px 6px;
-        font-size: 0.8rem;
+        padding: 7px 5px;
+        font-size: 0.74rem;
+        gap: 3px;
+      }
+
+      .step-btn .step-num {
+        width: 18px;
+        height: 18px;
+        font-size: 0.68rem;
+      }
+
+      #themeToggleBtn {
+        padding: 7px 9px;
+        font-size: 0.76rem;
+        min-height: 34px;
+        flex-shrink: 0;
       }
 
       .settings-tabs {
@@ -1336,227 +2025,85 @@
       .camera-tools-group {
         justify-content: center;
       }
-    }
-  </style>
-<style>
-    .btn-primary {
-      background: linear-gradient(135deg, #1769aa 0%, #1e75b5 100%);
-      box-shadow: 0 8px 20px rgba(23, 105, 170, 0.24);
-    }
-    .btn-primary:hover:not(:disabled) {
-      box-shadow: 0 10px 24px rgba(23, 105, 170, 0.32);
-    }
-    .btn-secondary {
-      background: linear-gradient(135deg, #2d70a6 0%, #397fb5 100%);
-      box-shadow: 0 8px 18px rgba(45, 112, 166, 0.22);
-    }
-    .btn-soft {
-      background: #eaf5fd;
-      border: 1px solid #cfe4f4;
-    }
-    .btn-soft:hover:not(:disabled) {
-      background: #dceffc;
-    }
-    .btn-outline {
-      border: 1px solid #bdd8ec;
-    }
-    .btn-outline:hover:not(:disabled) {
-      background: #f3f9fe;
-      border-color: #1769aa;
-      color: #1769aa;
-    }
-    .camera-more {
-      position: relative;
-    }
-    .camera-more > summary {
-      list-style: none;
-      cursor: pointer;
-    }
-    .camera-more > summary::-webkit-details-marker {
-      display: none;
-    }
-    .camera-more-menu {
-      position: absolute;
-      z-index: 30;
-      top: calc(100% + 8px);
-      left: 0;
-      width: min(560px, calc(100vw - 24px));
-      max-height: min(70vh, 420px);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: stretch;
-      gap: 8px;
-      padding: 10px;
-      background: #ffffff;
-      border: 1px solid #cfe4f4;
-      border-radius: 12px;
-      box-shadow: var(--shadow-md);
-    }
-    .camera-more:not([open]) .camera-more-menu {
-      display: none;
-    }
-    .camera-more-menu .btn {
-      flex: 1 1 145px;
-      min-width: 0;
-      justify-content: center;
-    }
-    .camera-more-menu .camera-zoom-control {
-      flex: 1 1 100%;
-    }
-    @media (max-width: 640px) {
+
       .camera-more-menu {
         left: auto;
         right: 0;
       }
+
+      /* === NOEL: Tự giảm số lượng tuyết & đèn trên mobile === */
+      .snowflake:nth-child(even),
+      .noel-bulb:nth-child(even) {
+        display: none;
+      }
     }
-    .camera-zoom-control {
-      padding: 9px 11px 6px;
-      background: #f1f8fd;
-      border: 1px solid #d5e8f5;
-      border-radius: 10px;
+
+    @media (max-width: 600px) {
+      .result-canvas-wrap {
+        padding: 14px;
+        min-height: 300px;
+      }
     }
-    .camera-zoom-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font-size: 0.84rem;
-      font-weight: 700;
+
+    /* === NOEL: Tôn trọng prefers-reduced-motion === */
+    @media (prefers-reduced-motion: reduce) {
+      .noel-snowfall,
+      .noel-sparkle-layer {
+        display: none !important;
+      }
+      .noel-bulb,
+      #goToCaptureBtn,
+      #goToCaptureBtn::after,
+      .countdown-number,
+      .rec-dot,
+      .flash-overlay.firing {
+        animation: none !important;
+      }
     }
-    #cameraZoomSlider {
-      width: 100%;
-      margin: 8px 0 2px;
-      accent-color: var(--accent);
-    }
-    /* Camera chỉ làm khung ngắm; khung và chú thích được ghép vào ảnh kết quả. */
-    .camera-viewport-wrap #cameraCustomSlots,
-    .camera-viewport-wrap #cameraDecoOverlay,
-    .camera-viewport-wrap #cameraCustomPng,
-    .camera-viewport-wrap #cameraCaptionBar {
-      display: none !important;
-    }
-</style>
-<style>
-    .header-actions {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .header-actions .stepper { flex: 1; }
-    body[data-theme="dark"] {
-      color-scheme: dark;
-      --bg-app: #101923;
-      --bg-card: #192635;
-      --bg-soft: #263646;
-      --bg-muted: #202d3a;
-      --border-soft: #3a4d60;
-      --border-strong: #51677c;
-      --text-main: #f0f6fc;
-      --text-sub: #bac8d5;
-      --text-light: #8da0b3;
-      --accent: #66b5f0;
-      --accent-hover: #45a0e2;
-      --accent-soft: #243e55;
-      --secondary: #4a9ad0;
-      --secondary-soft: #233d52;
-      --success: #56c58d;
-      --success-soft: #203d34;
-      --warning: #f0b35a;
-      --warning-soft: #443519;
-      --danger: #ff8484;
-      --danger-soft: #47272b;
-      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.2);
-      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.28);
-      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.38);
-      background-image:
-        radial-gradient(circle at 12% 10%, rgba(27, 73, 111, 0.38) 0%, transparent 38%),
-        radial-gradient(circle at 88% 15%, rgba(48, 66, 85, 0.3) 0%, transparent 40%),
-        radial-gradient(circle at 50% 95%, rgba(31, 76, 111, 0.32) 0%, transparent 45%);
-    }
-    body[data-theme="dark"] .app-header { background: rgba(25, 38, 53, 0.9); }
-    body[data-theme="dark"] .btn-outline,
-    body[data-theme="dark"] .btn-soft,
-    body[data-theme="dark"] .option-card,
-    body[data-theme="dark"] .filter-pill,
-    body[data-theme="dark"] .chip-btn,
-    body[data-theme="dark"] .camera-more-menu,
-    body[data-theme="dark"] .result-mode-btn.active {
-      background: #202f3e;
-      color: var(--text-main);
-      border-color: var(--border-strong);
-    }
-    body[data-theme="dark"] .btn-outline:hover:not(:disabled),
-    body[data-theme="dark"] .btn-soft:hover:not(:disabled) {
-      background: #2a4054;
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    body[data-theme="dark"] .setup-preview-stage,
-    body[data-theme="dark"] .result-canvas-wrap {
-      background: linear-gradient(145deg, #1b2a39 0%, #202f3e 100%);
-      border-color: var(--border-strong);
-    }
-    body[data-theme="dark"] .wysiwyg-slot { background: #263646; }
-    body[data-theme="dark"] .wysiwyg-slot-placeholder {
-      color: var(--text-sub);
-      background: linear-gradient(135deg, rgba(39, 57, 74, 0.9), rgba(45, 54, 70, 0.9));
-    }
-    body[data-theme="dark"] .option-card-meta,
-    body[data-theme="dark"] .result-meta-badge { background: rgba(35, 52, 69, 0.92); }
-    body[data-theme="dark"] .frame-thumb { background: #202f3e; }
-    body[data-theme="dark"] .switch-slider { background: #536579; }
-    body[data-theme="dark"] .camera-zoom-control { background: #202f3e; border-color: var(--border-soft); }
-    body[data-theme="dark"] .camera-custom-slot { background: rgba(28, 42, 56, 0.9); }
-    body[data-theme="dark"] .camera-custom-slot-placeholder { background: rgba(28, 42, 56, 0.72); }
-    body[data-theme="dark"] .text-input,
-    body[data-theme="dark"] .select-input {
-      color-scheme: dark;
-      color: var(--text-main);
-      background: #111c27;
-      border-color: #526579;
-    }
-    body[data-theme="dark"] .text-input::placeholder { color: #9aabbb; opacity: 1; }
-    body[data-theme="dark"] .text-input:focus,
-    body[data-theme="dark"] .select-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(102, 181, 240, 0.18);
-    }
-    body[data-theme="dark"] option { color: var(--text-main); background: var(--bg-card); }
-    body[data-theme="dark"] .btn:disabled {
-      opacity: 1;
-      color: #afbdca;
-      background: #2c3c4c;
-      border-color: #455a6d;
-      box-shadow: none;
-    }
-    body[data-theme="dark"] .btn-soft:disabled,
-    body[data-theme="dark"] .btn-outline:disabled {
-      color: #c1ccd6;
-      background: #2c3c4c;
-      border-color: #455a6d;
-    }
-    body[data-theme="dark"] .btn-primary:disabled,
-    body[data-theme="dark"] .btn-secondary:disabled {
-      color: #d5e1ec;
-      background: #36516a;
-    }
-    body[data-theme="dark"] .step-btn:disabled {
-      opacity: 1;
-      color: #91a3b5;
-      background: #1c2936;
-      border-color: #34485b;
-    }
-    @media (max-width: 640px) {
-      .header-actions { width: 100%; flex-wrap: nowrap; }
-      .header-actions .stepper { width: auto; min-width: 0; }
-    }
-</style>
+  </style>
 </head>
 <body>
+  <!-- === NOEL: Tuyết rơi nhẹ nền sau & Dây đèn nhấp nháy mép trên === -->
+  <div class="noel-snowfall" aria-hidden="true">
+    <span class="snowflake" style="--x:3%;--size:6px;--dur:14s;--delay:-2s;--drift:18px;--op:0.75"></span>
+    <span class="snowflake" style="--x:7%;--size:9px;--dur:17s;--delay:-8s;--drift:-22px;--op:0.65"></span>
+    <span class="snowflake" style="--x:11%;--size:5px;--dur:12s;--delay:-5s;--drift:14px;--op:0.8"></span>
+    <span class="snowflake" style="--x:15%;--size:8px;--dur:16s;--delay:-11s;--drift:-18px;--op:0.7"></span>
+    <span class="snowflake" style="--x:19%;--size:6px;--dur:13s;--delay:-3s;--drift:24px;--op:0.6"></span>
+    <span class="snowflake" style="--x:23%;--size:10px;--dur:19s;--delay:-14s;--drift:-16px;--op:0.75"></span>
+    <span class="snowflake" style="--x:27%;--size:5px;--dur:11s;--delay:-7s;--drift:20px;--op:0.7"></span>
+    <span class="snowflake" style="--x:31%;--size:8px;--dur:15s;--delay:-1s;--drift:-24px;--op:0.8"></span>
+    <span class="snowflake" style="--x:35%;--size:6px;--dur:14s;--delay:-9s;--drift:16px;--op:0.65"></span>
+    <span class="snowflake" style="--x:39%;--size:9px;--dur:18s;--delay:-4s;--drift:-20px;--op:0.75"></span>
+    <span class="snowflake" style="--x:43%;--size:5px;--dur:12s;--delay:-10s;--drift:22px;--op:0.7"></span>
+    <span class="snowflake" style="--x:47%;--size:7px;--dur:15s;--delay:-6s;--drift:-15px;--op:0.8"></span>
+    <span class="snowflake" style="--x:51%;--size:9px;--dur:17s;--delay:-13s;--drift:18px;--op:0.65"></span>
+    <span class="snowflake" style="--x:55%;--size:6px;--dur:13s;--delay:-2s;--drift:-22px;--op:0.75"></span>
+    <span class="snowflake" style="--x:59%;--size:8px;--dur:16s;--delay:-8s;--drift:14px;--op:0.7"></span>
+    <span class="snowflake" style="--x:63%;--size:5px;--dur:12s;--delay:-12s;--drift:-18px;--op:0.8"></span>
+    <span class="snowflake" style="--x:67%;--size:10px;--dur:19s;--delay:-5s;--drift:24px;--op:0.65"></span>
+    <span class="snowflake" style="--x:71%;--size:6px;--dur:14s;--delay:-15s;--drift:-14px;--op:0.75"></span>
+    <span class="snowflake" style="--x:75%;--size:8px;--dur:16s;--delay:-3s;--drift:20px;--op:0.7"></span>
+    <span class="snowflake" style="--x:79%;--size:5px;--dur:11s;--delay:-9s;--drift:-24px;--op:0.8"></span>
+    <span class="snowflake" style="--x:83%;--size:7px;--dur:15s;--delay:-1s;--drift:16px;--op:0.65"></span>
+    <span class="snowflake" style="--x:87%;--size:9px;--dur:18s;--delay:-11s;--drift:-20px;--op:0.75"></span>
+    <span class="snowflake" style="--x:91%;--size:6px;--dur:13s;--delay:-6s;--drift:18px;--op:0.7"></span>
+    <span class="snowflake" style="--x:95%;--size:8px;--dur:17s;--delay:-14s;--drift:-16px;--op:0.8"></span>
+    <span class="snowflake" style="--x:49%;--size:6px;--dur:14s;--delay:-7s;--drift:12px;--op:0.7"></span>
+    <span class="snowflake" style="--x:89%;--size:5px;--dur:12s;--delay:-4s;--drift:-14px;--op:0.65"></span>
+    <span class="snowflake" style="--x:13%;--size:7px;--dur:16s;--delay:-10s;--drift:18px;--op:0.75"></span>
+    <span class="snowflake" style="--x:69%;--size:6px;--dur:13s;--delay:-2s;--drift:-18px;--op:0.7"></span>
+  </div>
+  <div class="noel-lights" aria-hidden="true">
+    <span class="noel-bulb"></span><span class="noel-bulb"></span><span class="noel-bulb"></span><span class="noel-bulb"></span>
+    <span class="noel-bulb"></span><span class="noel-bulb"></span><span class="noel-bulb"></span><span class="noel-bulb"></span>
+    <span class="noel-bulb"></span><span class="noel-bulb"></span><span class="noel-bulb"></span><span class="noel-bulb"></span>
+    <span class="noel-bulb"></span><span class="noel-bulb"></span><span class="noel-bulb"></span><span class="noel-bulb"></span>
+    <span class="noel-bulb"></span><span class="noel-bulb"></span><span class="noel-bulb"></span><span class="noel-bulb"></span>
+  </div>
+  <!-- === NOEL: Lớp hiệu ứng lấp lánh một lần (chụp / bước 3) === -->
+  <div id="noelSparkleLayer" class="noel-sparkle-layer hidden" aria-hidden="true"></div>
+
   <!-- Hiệu ứng flash trắng toàn màn hình khi chụp -->
   <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
   <!-- Thông báo nổi -->
@@ -1566,11 +2113,12 @@
     <!-- HEADER & THANH CHUYỂN 3 BƯỚC -->
     <header class="app-header">
       <div class="brand">
+        <!-- === NOEL: Logo 🎄 & tiêu đề Giáng Sinh === -->
         <div class="brand-logo" aria-hidden="true">
-          🌴
+          🎄
         </div>
         <div>
-          <h1 class="brand-title">Photobooth của Dừa</h1>
+          <h1 class="brand-title">Photobooth của Dừa 🎅</h1>
           <p class="brand-sub">Đồ nhà làm</p>
         </div>
       </div>
@@ -1578,13 +2126,13 @@
       <div class="header-actions">
         <nav class="stepper" aria-label="Quy trình chụp ảnh">
           <button type="button" class="step-btn active" data-step="1">
-            <span class="step-num">1</span> Cài đặt
+            🎁 <span class="step-num">1</span> Cài đặt
           </button>
           <button type="button" class="step-btn" data-step="2">
-            <span class="step-num">2</span> Chụp
+            📸 <span class="step-num">2</span> Chụp
           </button>
           <button type="button" class="step-btn" data-step="3" id="step3NavBtn" disabled>
-            <span class="step-num">3</span> Kết quả
+            🎉 <span class="step-num">3</span> Kết quả
           </button>
         </nav>
         <button type="button" id="themeToggleBtn" class="btn btn-outline btn-sm" aria-label="Chuyển sang giao diện tối" aria-pressed="false">🌙 Tối</button>
@@ -1598,7 +2146,7 @@
       <!-- Cột trái: Xem trước trực tiếp WYSIWYG -->
       <section class="card preview-sticky">
         <div class="section-title">
-          <span>✨ Xem trước trực tiếp</span>
+          <span>🎄 Xem trước trực tiếp</span>
           <button type="button" id="setupCamToggleBtn" class="btn btn-soft btn-sm">📷 Bật camera thử</button>
         </div>
 
@@ -1636,7 +2184,7 @@
 
         <!-- TAB 2: KHUNG & CHỮ -->
         <div id="tab-frame" class="tab-panel hidden">
-          <h2 class="section-title">Chọn khung trang trí</h2>
+          <h2 class="section-title">Chọn khung trang trí Noel & cổ điển</h2>
           <div id="frameGrid" class="frame-grid"></div>
 
           <hr style="border: none; border-top: 1px solid var(--border-soft); margin: 18px 0;" />
@@ -1645,7 +2193,8 @@
           <div style="display: grid; gap: 12px;">
             <div>
               <label class="field-label" for="captionInput">Dòng chữ dưới ảnh (tùy chọn)</label>
-              <input id="captionInput" type="text" maxlength="48" class="text-input" placeholder="Ví dụ: Kỷ niệm xinh xắn ♡" />
+              <!-- === NOEL: Placeholder Giáng sinh === -->
+              <input id="captionInput" type="text" maxlength="48" class="text-input" placeholder="Ví dụ: Giáng sinh an lành ♡" />
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
@@ -1792,10 +2341,10 @@
               <canvas id="cameraDecoOverlay" class="camera-deco-overlay"></canvas>
               <img id="cameraCustomPng" class="camera-custom-png hidden" alt="Khung PNG" />
 
-              <!-- Đếm ngược -->
+              <!-- Đếm ngược — === NOEL: Câu đếm ngược Giáng sinh === -->
               <div id="countdownOverlay" class="countdown-overlay hidden">
                 <div id="countdownNumber" class="countdown-number">3</div>
-                <div id="countdownSub" class="countdown-sub">Giữ dáng thật xinh nhé!</div>
+                <div id="countdownSub" class="countdown-sub">Cười thật tươi nào, Ông già Noel đang nhìn! 🎅</div>
               </div>
 
               <!-- Huy hiệu đang quay trước khi chụp -->
@@ -1808,7 +2357,7 @@
               <div id="cameraErrorBox" class="camera-error-box hidden">
                 <div class="camera-error-icon">📷</div>
                 <h3 id="cameraErrorTitle" style="margin: 0; font-size: 1.08rem;">Không thể truy cập camera</h3>
-                <p id="cameraErrorDesc" style="margin: 0; font-size: 0.88rem; color: #e2d4ce; max-width: 420px;"></p>
+                <p id="cameraErrorDesc" style="margin: 0; font-size: 0.88rem; color: #E2D4CE; max-width: 420px;"></p>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px;">
                   <button type="button" id="retryCameraBtn" class="btn btn-primary btn-sm">🔄 Thử cấp quyền lại</button>
                   <button type="button" id="backToSetupFromErrBtn" class="btn btn-soft btn-sm">← Về cài đặt</button>
@@ -1864,13 +2413,13 @@
           <span id="captureProgressPill" class="progress-pill">Ảnh 0/4</span>
         </div>
         <p style="margin: 0; font-size: 0.82rem; color: var(--text-sub);">
-          Nhấn nút <strong>Chụp lại</strong> trên từng tấm nếu bạn muốn thay thế riêng tấm đó trước khi xuất ảnh.
+          Nhấn nút <strong>Chụp lại</strong> trên từng tấm nếu bạn muốn thay thế riêng tấm đó trước khi gói quà Noel.
         </p>
 
         <div id="capturedSlotsGrid" class="captured-slots-grid"></div>
 
         <button type="button" id="goToResultBtn" class="btn btn-secondary" disabled style="width: 100%; margin-top: 4px;">
-          ✨ Xem & Lưu kết quả →
+          🎁 Xem & Lưu kết quả →
         </button>
       </aside>
     </section>
@@ -1881,7 +2430,8 @@
     <section id="step3View" class="result-grid hidden">
       <div class="card">
         <div class="section-title" style="flex-wrap: wrap;">
-          <span>🎉 Thành phẩm của bạn</span>
+          <!-- === NOEL: Tiêu đề món quà Giáng Sinh === -->
+          <span>🎁 Món quà Giáng Sinh của bạn</span>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <div id="resultModeTabs" class="result-mode-tabs hidden">
               <button type="button" class="result-mode-btn active" data-rmode="photo">🖼️ Ảnh tĩnh</button>
@@ -1908,7 +2458,7 @@
 
           <button type="button" id="retakeFromResultBtn" class="btn btn-soft">🔄 Chụp lại lượt này <span class="kbd">R</span></button>
           <button type="button" id="editStyleFromResultBtn" class="btn btn-soft">🎨 Đổi khung / màu / filter</button>
-          <button type="button" id="newSessionBtn" class="btn btn-outline">✨ Chụp lượt mới</button>
+          <button type="button" id="newSessionBtn" class="btn btn-outline">🎄 Chụp lượt mới</button>
         </div>
 
         <div id="resultClipsSection" class="hidden" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-soft);">
@@ -1949,35 +2499,42 @@
           { id: "grid2x3", name: "Lưới 2×3", count: 6, desc: "6 ảnh kỷ niệm", aspect: 4 / 3 },
           { id: "row2", name: "Ngang 2 ảnh", count: 2, desc: "2 ảnh song song", aspect: 4 / 3 }
         ],
+        /* === NOEL: 5 khung Giáng Sinh mới đặt đầu danh sách + giữ các khung cũ (đã bỏ Tuyết rơi & Retro Y2K) === */
         frames: [
+          { id: "xmas-tree", name: "Cây thông" },
+          { id: "candy-cane", name: "Kẹo gậy" },
+          { id: "lights", name: "Đèn Noel" },
+          { id: "wreath", name: "Vòng nguyệt quế" },
+          { id: "santa", name: "Ông già Noel" },
           { id: "plain", name: "Viền trơn" },
           { id: "polaroid", name: "Polaroid" },
           { id: "film", name: "Film Strip" },
           { id: "hearts", name: "Trái tim" },
           { id: "floral", name: "Hoa pastel" },
           { id: "stars", name: "Ngôi sao" },
-          { id: "retro", name: "Retro Y2K" },
           { id: "minimal", name: "Tối giản" },
           { id: "washi", name: "Băng keo Washi" },
           { id: "cloud", name: "Mây cầu vồng" }
         ],
+        /* === NOEL: Bộ màu Giáng Sinh === */
         colors: [
-          { hex: "#FFF9F2", name: "Kem sữa" },
-          { hex: "#FFFFFF", name: "Trắng tinh" },
-          { hex: "#FFD6E0", name: "Hồng pastel" },
-          { hex: "#E2D4F8", name: "Tím oải hương" },
-          { hex: "#D0F4DE", name: "Xanh bạc hà" },
-          { hex: "#CDE8FF", name: "Xanh da trời" },
-          { hex: "#FFF3B0", name: "Vàng bơ" },
-          { hex: "#FFD8BE", name: "Cam đào" },
-          { hex: "#FF6B6B", name: "Đỏ san hô" },
-          { hex: "#4A6B5D", name: "Xanh rêu đậm" },
-          { hex: "#7A1C33", name: "Đỏ rượu vang" },
-          { hex: "#1B263B", name: "Xanh đêm" },
-          { hex: "#22222A", name: "Đen than" }
+          { hex: "#FFF8F0", name: "Kem tuyết" },
+          { hex: "#C8102E", name: "Đỏ Noel" },
+          { hex: "#165B33", name: "Xanh thông" },
+          { hex: "#F4B942", name: "Vàng kim" },
+          { hex: "#F7C6CE", name: "Hồng cát" },
+          { hex: "#0F1B2D", name: "Xanh đêm" },
+          { hex: "#FFFFFF", name: "Trắng tuyết" },
+          { hex: "#5A3A2E", name: "Nâu cacao" },
+          { hex: "#E6F2EA", name: "Xanh thông nhạt" },
+          { hex: "#FDF3EC", name: "Kem hồng nhạt" },
+          { hex: "#7A1C33", name: "Đỏ rượu vang" }
         ],
+        /* === NOEL: Giữ 8 bộ lọc cũ + thêm Noel ấm & Tuyết lạnh === */
         filters: [
           { id: "original", name: "Gốc", dot: "linear-gradient(135deg,#ff9a9e,#fad0c4)" },
+          { id: "noel-warm", name: "Noel ấm", dot: "linear-gradient(135deg,#f4b942,#e06a3b)" },
+          { id: "snow-cool", name: "Tuyết lạnh", dot: "linear-gradient(135deg,#dff4ff,#7ec4f8)" },
           { id: "bw", name: "Trắng đen", dot: "linear-gradient(135deg,#222,#ccc)" },
           { id: "sepia", name: "Sepia", dot: "linear-gradient(135deg,#704214,#d2b48c)" },
           { id: "vintage", name: "Vintage", dot: "linear-gradient(135deg,#c9a27e,#88a096)" },
@@ -1995,11 +2552,12 @@
         }
       };
 
+      /* === NOEL: Cấu hình mặc định Noel === */
       const DEFAULT_CONFIG = {
         theme: "light",
         layout: "strip4",
-        frame: "polaroid",
-        bgColor: "#FFF9F2",
+        frame: "xmas-tree",
+        bgColor: "#FFF8F0",
         filter: "original",
         brightness: 100,
         contrast: 100,
@@ -2008,7 +2566,7 @@
         recordPreShot: true,
         mirror: true,
         sound: true,
-        caption: "nhập chữ tùy ý",
+        caption: "Merry Christmas 🎄",
         showDate: true,
         font: "rounded",
         customPngMode: "full"
@@ -2025,7 +2583,11 @@
             const raw = window.localStorage.getItem(STORAGE_KEY);
             if (!raw) return { ...DEFAULT_CONFIG };
             const parsed = JSON.parse(raw);
-            return { ...DEFAULT_CONFIG, ...parsed };
+            const merged = { ...DEFAULT_CONFIG, ...parsed };
+            if (!CATALOG.frames.some((f) => f.id === merged.frame)) {
+              merged.frame = DEFAULT_CONFIG.frame;
+            }
+            return merged;
           } catch {
             // Bỏ qua lặng lẽ nếu môi trường chặn lưu trữ
             return { ...DEFAULT_CONFIG };
@@ -2153,6 +2715,11 @@
           const b = (cfg.brightness / 100).toFixed(2);
           const c = (cfg.contrast / 100).toFixed(2);
           switch (cfg.filter) {
+            /* === NOEL: Hai bộ lọc màu Noel ấm & Tuyết lạnh === */
+            case "noel-warm":
+              return `sepia(22%) saturate(134%) contrast(${(c * 1.04).toFixed(2)}) brightness(${(b * 1.04).toFixed(2)}) hue-rotate(-6deg)`;
+            case "snow-cool":
+              return `saturate(90%) hue-rotate(14deg) contrast(${(c * 1.02).toFixed(2)}) brightness(${(b * 1.07).toFixed(2)})`;
             case "bw":
               return `grayscale(100%) brightness(${b}) contrast(${(c * 1.08).toFixed(2)})`;
             case "sepia":
@@ -2172,6 +2739,9 @@
           }
         },
         getTintColor(filterId) {
+          /* === NOEL: Phủ màu nhẹ cho Noel ấm & Tuyết lạnh === */
+          if (filterId === "noel-warm") return "rgba(255, 145, 55, 0.11)";
+          if (filterId === "snow-cool") return "rgba(120, 200, 255, 0.13)";
           if (filterId === "cool") return "rgba(80, 165, 255, 0.10)";
           if (filterId === "warm") return "rgba(255, 165, 70, 0.09)";
           if (filterId === "vintage") return "rgba(180, 130, 90, 0.08)";
@@ -2208,7 +2778,16 @@
             let g = data[i + 1];
             let bl = data[i + 2];
 
-            if (cfg.filter === "bw") {
+            /* === NOEL: Fallback pixel cho Noel ấm & Tuyết lạnh === */
+            if (cfg.filter === "noel-warm") {
+              const avg = 0.299 * r + 0.587 * g + 0.114 * bl;
+              r = avg + (r - avg) * 1.25;
+              g = avg + (g - avg) * 1.25;
+              bl = avg + (bl - avg) * 1.25;
+              r *= 1.12; g *= 1.03; bl *= 0.84;
+            } else if (cfg.filter === "snow-cool") {
+              r *= 0.92; g *= 1.04; bl *= 1.15;
+            } else if (cfg.filter === "bw") {
               const lum = 0.299 * r + 0.587 * g + 0.114 * bl;
               r = g = bl = lum;
             } else if (cfg.filter === "sepia") {
@@ -2259,11 +2838,15 @@
           const b = parseInt(clean.substring(4, 6), 16) || 255;
           const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
           return luminance < 0.52;
+        },
+        isDarkFooterContext(cfg) {
+          return this.isDarkColor(cfg.bgColor) || cfg.frame === "snowfall";
         }
       };
 
       /* =======================================================================
-         MODULE 5: VẼ HỌA TIẾT KHUNG TRANG TRÍ BẰNG VECTOR CANVAS (10 MẪU)
+         MODULE 5: VẼ HỌA TIẾT KHUNG TRANG TRÍ BẰNG VECTOR CANVAS
+         (=== NOEL: THÊM 6 KHUNG GIÁNG SINH + GIỮ 10 MẪU CŨ ===)
          ======================================================================= */
       const FrameRenderer = {
         roundRectPath(ctx, x, y, w, h, r) {
@@ -2275,6 +2858,32 @@
           ctx.arcTo(x, y + h, x, y, rad);
           ctx.arcTo(x, y, x + w, y, rad);
           ctx.closePath();
+        },
+        /* === NOEL: PRNG có seed cố định để xem trước & ảnh xuất khớp nhau 100% === */
+        seededRandom(seed) {
+          let t = seed >>> 0;
+          return () => {
+            t += 0x6D2B79F5;
+            let r = Math.imul(t ^ (t >>> 15), 1 | t);
+            r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+            return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+          };
+        },
+        /* === NOEL: Mặt nạ evenodd đảm bảo không bao giờ vẽ đè lên vùng ảnh === */
+        addRoundRectPath(ctx, x, y, w, h, r) {
+          const rad = Math.min(r, w / 2, h / 2);
+          ctx.moveTo(x + rad, y);
+          ctx.arcTo(x + w, y, x + w, y + h, rad);
+          ctx.arcTo(x + w, y + h, x, y + h, rad);
+          ctx.arcTo(x, y + h, x, y, rad);
+          ctx.arcTo(x, y, x + w, y, rad);
+          ctx.closePath();
+        },
+        clipOutsideSlots(ctx, width, height, slots, radius) {
+          ctx.beginPath();
+          ctx.rect(0, 0, width, height);
+          slots.forEach((s) => this.addRoundRectPath(ctx, s.x, s.y, s.w, s.h, radius));
+          ctx.clip("evenodd");
         },
         drawHeart(ctx, cx, cy, size, color, rot = 0) {
           ctx.save();
@@ -2335,15 +2944,475 @@
           ctx.fill();
           ctx.restore();
         },
+        /* === NOEL: Các helper vẽ họa tiết Giáng Sinh === */
+        drawSnowflake6(ctx, cx, cy, r, color, lineW) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lineW;
+          ctx.lineCap = "round";
+          for (let i = 0; i < 6; i++) {
+            ctx.save();
+            ctx.rotate((i * Math.PI) / 3);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -r);
+            // Nhánh chữ V ở 2/3 cánh
+            ctx.moveTo(-r * 0.22, -r * 0.56);
+            ctx.lineTo(0, -r * 0.74);
+            ctx.lineTo(r * 0.22, -r * 0.56);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+        },
+        drawPineSprig(ctx, x1, y1, x2, y2, u) {
+          ctx.save();
+          ctx.strokeStyle = "#165B33";
+          ctx.lineWidth = 4 * u;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const ang = Math.atan2(dy, dx);
+          const steps = 6;
+          for (let i = 1; i <= steps; i++) {
+            const t = i / (steps + 0.5);
+            const px = x1 + dx * t;
+            const py = y1 + dy * t;
+            const len = (14 - i * 0.9) * u;
+            ctx.strokeStyle = i % 2 === 0 ? "#1F7A44" : "#165B33";
+            ctx.lineWidth = 2.6 * u;
+            [-0.75, 0.75].forEach((side) => {
+              ctx.beginPath();
+              ctx.moveTo(px, py);
+              ctx.lineTo(px + Math.cos(ang + side) * len, py + Math.sin(ang + side) * len);
+              ctx.stroke();
+            });
+          }
+          ctx.restore();
+        },
+        drawBauble(ctx, cx, cy, r, color, u) {
+          ctx.save();
+          // Móc vàng
+          ctx.fillStyle = "#F4B942";
+          ctx.fillRect(cx - r * 0.28, cy - r * 1.25, r * 0.56, r * 0.34);
+          // Quả châu
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+          // Điểm sáng nhỏ
+          ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+          ctx.beginPath();
+          ctx.arc(cx - r * 0.32, cy - r * 0.32, r * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        },
+        drawBow(ctx, cx, cy, size, ribbonColor, u) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.fillStyle = ribbonColor;
+          // Hai đuôi nơ
+          ctx.beginPath();
+          ctx.moveTo(-size * 0.15, 0);
+          ctx.lineTo(-size * 0.7, size * 0.85);
+          ctx.lineTo(-size * 0.3, size * 0.75);
+          ctx.lineTo(0, size * 0.2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(size * 0.15, 0);
+          ctx.lineTo(size * 0.7, size * 0.85);
+          ctx.lineTo(size * 0.3, size * 0.75);
+          ctx.lineTo(0, size * 0.2);
+          ctx.closePath();
+          ctx.fill();
+          // Hai cánh nơ
+          [-1, 1].forEach((dir) => {
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(dir * size * 0.85, -size * 0.7, dir * size * 1.1, size * 0.45, 0, size * 0.15);
+            ctx.closePath();
+            ctx.fill();
+          });
+          // Nút thắt vàng kim
+          ctx.fillStyle = "#F4B942";
+          ctx.beginPath();
+          ctx.arc(0, size * 0.05, Math.max(3.5 * u, size * 0.22), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        },
+        drawCandyCaneStick(ctx, cx, cy, len, rot, u) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.lineCap = "round";
+          // Thân kẹo trắng viền đỏ
+          const drawPath = () => {
+            ctx.beginPath();
+            ctx.moveTo(0, len * 0.45);
+            ctx.lineTo(0, -len * 0.25);
+            ctx.arc(len * 0.18, -len * 0.25, len * 0.18, Math.PI, 0, false);
+          };
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 10 * u;
+          drawPath();
+          ctx.stroke();
+          ctx.strokeStyle = "#C8102E";
+          ctx.lineWidth = 10 * u;
+          ctx.setLineDash([8 * u, 8 * u]);
+          drawPath();
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.strokeStyle = "rgba(59,42,38,0.2)";
+          ctx.lineWidth = 1.5 * u;
+          drawPath();
+          ctx.stroke();
+          ctx.restore();
+        },
+        getCandyStripePattern(ctx, u) {
+          const pSize = Math.max(16, Math.round(28 * u));
+          const pCanvas = document.createElement("canvas");
+          pCanvas.width = pSize;
+          pCanvas.height = pSize;
+          const pCtx = pCanvas.getContext("2d");
+          pCtx.fillStyle = "#FFFFFF";
+          pCtx.fillRect(0, 0, pSize, pSize);
+          pCtx.strokeStyle = "#C8102E";
+          pCtx.lineWidth = pSize * 0.42;
+          pCtx.beginPath();
+          pCtx.moveTo(-pSize * 0.5, pSize * 0.5);
+          pCtx.lineTo(pSize * 0.5, -pSize * 0.5);
+          pCtx.moveTo(0, pSize);
+          pCtx.lineTo(pSize, 0);
+          pCtx.moveTo(pSize * 0.5, pSize * 1.5);
+          pCtx.lineTo(pSize * 1.5, pSize * 0.5);
+          pCtx.stroke();
+          return ctx.createPattern(pCanvas, "repeat");
+        },
+        drawMiniWreath(ctx, cx, cy, r, u) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          const leaves = 14;
+          for (let i = 0; i < leaves; i++) {
+            const ang = (i * Math.PI * 2) / leaves;
+            ctx.save();
+            ctx.rotate(ang);
+            ctx.fillStyle = i % 2 === 0 ? "#165B33" : "#1F7A44";
+            ctx.beginPath();
+            ctx.ellipse(r, 0, r * 0.34, r * 0.19, 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          // Quả mọng đỏ
+          [0.4, 2.2, 4.1].forEach((ang) => {
+            ctx.fillStyle = "#C8102E";
+            ctx.beginPath();
+            ctx.arc(Math.cos(ang) * r, Math.sin(ang) * r, Math.max(2.5 * u, r * 0.14), 0, Math.PI * 2);
+            ctx.fill();
+          });
+          // Nơ đỏ trên đỉnh vòng
+          this.drawBow(ctx, 0, -r * 0.9, r * 0.45, "#C8102E", u);
+          ctx.restore();
+        },
         // Hàm vẽ trang trí chung cho cả Live Preview lẫn Export High-Res
         drawDecorations(ctx, frameId, width, height, slots, bgColor) {
           const u = width / 1200; // Hệ số tỷ lệ theo chiều rộng chuẩn 1200px
           const darkBg = FilterEngine.isDarkColor(bgColor);
           const ink = darkBg ? "rgba(255,250,245,0.88)" : "rgba(43,35,32,0.85)";
           const softInk = darkBg ? "rgba(255,250,245,0.28)" : "rgba(43,35,32,0.18)";
+          const slotRadius = frameId === "polaroid" || frameId === "retro" || frameId === "film" ? 4 * u : 14 * u;
 
           ctx.save();
           switch (frameId) {
+            /* === NOEL: 6 KHUNG GIÁNG SINH MỚI === */
+            case "xmas-tree": {
+              ctx.save();
+              this.clipOutsideSlots(ctx, width, height, slots, slotRadius);
+              // Viền khung ngoài mảnh màu xanh thông
+              ctx.strokeStyle = "rgba(22, 91, 51, 0.35)";
+              ctx.lineWidth = 3 * u;
+              ctx.strokeRect(14 * u, 14 * u, width - 28 * u, height - 28 * u);
+
+              // Cành thông + quả châu đỏ/vàng ở 4 góc
+              this.drawPineSprig(ctx, 14 * u, 24 * u, 96 * u, 42 * u, u);
+              this.drawPineSprig(ctx, 18 * u, 18 * u, 42 * u, 92 * u, u);
+              this.drawBauble(ctx, 74 * u, 52 * u, 11 * u, "#C8102E", u);
+              this.drawBauble(ctx, 42 * u, 74 * u, 9 * u, "#F4B942", u);
+
+              this.drawPineSprig(ctx, width - 14 * u, 24 * u, width - 96 * u, 42 * u, u);
+              this.drawPineSprig(ctx, width - 18 * u, 18 * u, width - 42 * u, 92 * u, u);
+              this.drawBauble(ctx, width - 74 * u, 52 * u, 11 * u, "#F4B942", u);
+              this.drawBauble(ctx, width - 42 * u, 74 * u, 9 * u, "#C8102E", u);
+
+              this.drawPineSprig(ctx, 14 * u, height - 22 * u, 92 * u, height - 38 * u, u);
+              this.drawBauble(ctx, 68 * u, height - 46 * u, 10 * u, "#C8102E", u);
+
+              this.drawPineSprig(ctx, width - 14 * u, height - 22 * u, width - 92 * u, height - 38 * u, u);
+              this.drawBauble(ctx, width - 68 * u, height - 46 * u, 10 * u, "#F4B942", u);
+
+              // Ngôi sao vàng ở giữa mép trên
+              this.drawPineSprig(ctx, width / 2 - 18 * u, 30 * u, width / 2 - 110 * u, 26 * u, u);
+              this.drawPineSprig(ctx, width / 2 + 18 * u, 30 * u, width / 2 + 110 * u, 26 * u, u);
+              ctx.fillStyle = "rgba(244, 185, 66, 0.3)";
+              ctx.beginPath();
+              ctx.arc(width / 2, 34 * u, 30 * u, 0, Math.PI * 2);
+              ctx.fill();
+              this.drawStar5(ctx, width / 2, 34 * u, 22 * u, "#F4B942", 0);
+              ctx.restore();
+
+              // Viền ô ảnh xanh thông + đường chỉ vàng kim
+              slots.forEach((s) => {
+                ctx.strokeStyle = "#165B33";
+                ctx.lineWidth = 6 * u;
+                this.roundRectPath(ctx, s.x, s.y, s.w, s.h, slotRadius);
+                ctx.stroke();
+
+                ctx.strokeStyle = "rgba(244, 185, 66, 0.85)";
+                ctx.lineWidth = 2 * u;
+                this.roundRectPath(ctx, s.x + 2 * u, s.y + 2 * u, s.w - 4 * u, s.h - 4 * u, Math.max(2 * u, slotRadius - 2 * u));
+                ctx.stroke();
+              });
+              break;
+            }
+            case "candy-cane": {
+              const stripePattern = this.getCandyStripePattern(ctx, u);
+              // Viền sọc đỏ-trắng xoay chéo quanh ô ảnh (cắt ngoài vùng ảnh để không đè ảnh)
+              ctx.save();
+              this.clipOutsideSlots(ctx, width, height, slots, slotRadius);
+              slots.forEach((s) => {
+                ctx.strokeStyle = stripePattern || "#C8102E";
+                ctx.lineWidth = 14 * u;
+                this.roundRectPath(ctx, s.x, s.y, s.w, s.h, slotRadius);
+                ctx.stroke();
+              });
+
+              // Gậy kẹo bắt chéo + nơ đỏ ở các góc
+              const caneSpots = [
+                [48 * u, 48 * u, 42 * u],
+                [width - 48 * u, 48 * u, 42 * u],
+                [48 * u, height - 48 * u, 42 * u],
+                [width - 48 * u, height - 48 * u, 42 * u]
+              ];
+              caneSpots.forEach(([cx, cy, len]) => {
+                this.drawCandyCaneStick(ctx, cx, cy, len, -0.45, u);
+                this.drawCandyCaneStick(ctx, cx, cy, len, 0.45, u);
+                this.drawBow(ctx, cx, cy + 4 * u, 16 * u, "#C8102E", u);
+              });
+              ctx.restore();
+
+              // Viền mảnh sắc nét quanh mỗi ô ảnh
+              slots.forEach((s) => {
+                ctx.strokeStyle = "rgba(200, 16, 46, 0.7)";
+                ctx.lineWidth = 2.2 * u;
+                this.roundRectPath(ctx, s.x, s.y, s.w, s.h, slotRadius);
+                ctx.stroke();
+              });
+              break;
+            }
+            case "snowfall": {
+              // Nền xanh đêm + bông tuyết 6 cánh rải ngẫu nhiên theo seed cố định (không đè lên ảnh)
+              ctx.save();
+              this.clipOutsideSlots(ctx, width, height, slots, slotRadius);
+              const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+              skyGrad.addColorStop(0, "#0F1B2D");
+              skyGrad.addColorStop(1, "#182D49");
+              ctx.fillStyle = skyGrad;
+              ctx.fillRect(0, 0, width, height);
+
+              const rng = this.seededRandom(20251225);
+              // Hạt tuyết tròn nhỏ
+              for (let i = 0; i < 64; i++) {
+                const sx = rng() * width;
+                const sy = rng() * height;
+                const sr = (2.2 + rng() * 4.5) * u;
+                const alpha = 0.28 + rng() * 0.45;
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              // Bông tuyết 6 cánh
+              for (let i = 0; i < 42; i++) {
+                const fx = (0.04 + rng() * 0.92) * width;
+                const fy = (0.03 + rng() * 0.94) * height;
+                const fr = (11 + rng() * 17) * u;
+                const alpha = 0.42 + rng() * 0.45;
+                this.drawSnowflake6(ctx, fx, fy, fr, `rgba(255, 255, 255, ${alpha.toFixed(2)})`, Math.max(1.5 * u, 1.8 * u));
+              }
+
+              // Viền trắng mờ quanh mép ngoài
+              ctx.strokeStyle = "rgba(255, 255, 255, 0.32)";
+              ctx.lineWidth = 4 * u;
+              ctx.strokeRect(14 * u, 14 * u, width - 28 * u, height - 28 * u);
+              ctx.restore();
+
+              // Viền trắng mờ quanh từng ô ảnh
+              slots.forEach((s) => {
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+                ctx.lineWidth = 4.5 * u;
+                this.roundRectPath(ctx, s.x, s.y, s.w, s.h, slotRadius);
+                ctx.stroke();
+              });
+              break;
+            }
+            case "lights": {
+              ctx.save();
+              this.clipOutsideSlots(ctx, width, height, slots, slotRadius);
+              const margin = 28 * u;
+              const bulbColors = ["#C8102E", "#F4B942", "#229954", "#66C7F4", "#FFF8F0"];
+              const drawGarlandSegment = (x1, y1, x2, y2, count, sag) => {
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const len = Math.hypot(dx, dy);
+                const nx = -dy / (len || 1);
+                const ny = dx / (len || 1);
+                ctx.strokeStyle = "#165B33";
+                ctx.lineWidth = 3.2 * u;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.quadraticCurveTo((x1 + x2) / 2 + nx * sag, (y1 + y2) / 2 + ny * sag, x2, y2);
+                ctx.stroke();
+
+                for (let i = 1; i < count; i++) {
+                  const t = i / count;
+                  const mt = 1 - t;
+                  const cx = (x1 + x2) / 2 + nx * sag;
+                  const cy = (y1 + y2) / 2 + ny * sag;
+                  const bx = mt * mt * x1 + 2 * mt * t * cx + t * t * x2;
+                  const by = mt * mt * y1 + 2 * mt * t * cy + t * t * y2;
+                  const col = bulbColors[i % bulbColors.length];
+                  // Glow nhẹ
+                  ctx.fillStyle = col;
+                  ctx.globalAlpha = 0.25;
+                  ctx.beginPath();
+                  ctx.arc(bx, by, 16 * u, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.globalAlpha = 1;
+                  // Đui đèn + bóng
+                  ctx.fillStyle = "#165B33";
+                  ctx.fillRect(bx - 3.2 * u, by - 4 * u, 6.4 * u, 5 * u);
+                  ctx.fillStyle = col;
+                  ctx.beginPath();
+                  ctx.ellipse(bx, by + 6 * u, 6.5 * u, 8.5 * u, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.fillStyle = "rgba(255,255,255,0.75)";
+                  ctx.beginPath();
+                  ctx.arc(bx - 2 * u, by + 3 * u, 2 * u, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              };
+
+              const topCount = Math.max(8, Math.round(width / (105 * u)));
+              const sideCount = Math.max(6, Math.round(height / (135 * u)));
+              drawGarlandSegment(margin, margin, width - margin, margin, topCount, 18 * u);
+              drawGarlandSegment(width - margin, margin, width - margin, height - margin, sideCount, 12 * u);
+              drawGarlandSegment(width - margin, height - margin, margin, height - margin, topCount, 14 * u);
+              drawGarlandSegment(margin, height - margin, margin, margin, sideCount, 12 * u);
+              ctx.restore();
+
+              slots.forEach((s) => {
+                ctx.strokeStyle = "rgba(244, 185, 66, 0.78)";
+                ctx.lineWidth = 3.5 * u;
+                this.roundRectPath(ctx, s.x, s.y, s.w, s.h, slotRadius);
+                ctx.stroke();
+              });
+              break;
+            }
+            case "wreath": {
+              ctx.save();
+              this.clipOutsideSlots(ctx, width, height, slots, slotRadius);
+              // Đường viền vàng kim thanh lịch
+              ctx.strokeStyle = "#F4B942";
+              ctx.lineWidth = 3.5 * u;
+              ctx.strokeRect(18 * u, 18 * u, width - 36 * u, height - 36 * u);
+
+              // Vòng nguyệt quế ở 4 góc
+              const wr = 24 * u;
+              this.drawMiniWreath(ctx, 44 * u, 44 * u, wr, u);
+              this.drawMiniWreath(ctx, width - 44 * u, 44 * u, wr, u);
+              this.drawMiniWreath(ctx, 44 * u, height - 44 * u, wr, u);
+              this.drawMiniWreath(ctx, width - 44 * u, height - 44 * u, wr, u);
+
+              // Nơ đỏ & quả mọng ở giữa mép trên
+              this.drawPineSprig(ctx, width / 2 - 20 * u, 30 * u, width / 2 - 110 * u, 28 * u, u);
+              this.drawPineSprig(ctx, width / 2 + 20 * u, 30 * u, width / 2 + 110 * u, 28 * u, u);
+              this.drawBow(ctx, width / 2, 28 * u, 20 * u, "#C8102E", u);
+              ctx.restore();
+
+              slots.forEach((s) => {
+                ctx.strokeStyle = "#F4B942";
+                ctx.lineWidth = 5 * u;
+                this.roundRectPath(ctx, s.x, s.y, s.w, s.h, slotRadius);
+                ctx.stroke();
+              });
+              break;
+            }
+            case "santa": {
+              ctx.save();
+              this.clipOutsideSlots(ctx, width, height, slots, slotRadius);
+              // Dải đỏ-trắng như viền mũ Santa ở mép trên
+              const bandH = 38 * u;
+              ctx.fillStyle = "#C8102E";
+              ctx.fillRect(0, 0, width, bandH);
+              // Khóa thắt lưng vàng giữa dải đỏ trên
+              ctx.strokeStyle = "#F4B942";
+              ctx.lineWidth = 4 * u;
+              this.roundRectPath(ctx, width / 2 - 18 * u, 7 * u, 36 * u, 24 * u, 5 * u);
+              ctx.stroke();
+
+              // Viền lông trắng xốp dưới mũ Santa
+              const puffR = 16 * u;
+              const puffCount = Math.ceil(width / (puffR * 1.45)) + 1;
+              for (let i = 0; i <= puffCount; i++) {
+                const px = i * puffR * 1.45;
+                ctx.fillStyle = "#FFFFFF";
+                ctx.beginPath();
+                ctx.arc(px, bandH + 2 * u, puffR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = "rgba(59, 42, 38, 0.14)";
+                ctx.lineWidth = 1.5 * u;
+                ctx.stroke();
+              }
+
+              // Râu bông trắng bồng bềnh dọc mép dưới & góc dưới (giữ khoảng trống cho caption)
+              const bPuffR = 18 * u;
+              const bCount = Math.ceil(width / (bPuffR * 1.4)) + 1;
+              for (let i = 0; i <= bCount; i++) {
+                const px = i * bPuffR * 1.4;
+                const cornerLift = (px < 100 * u || px > width - 100 * u) ? 14 * u : 0;
+                ctx.fillStyle = "#FFFFFF";
+                ctx.beginPath();
+                ctx.arc(px, height - 12 * u - cornerLift, bPuffR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = "rgba(59, 42, 38, 0.14)";
+                ctx.lineWidth = 1.5 * u;
+                ctx.stroke();
+              }
+              ctx.restore();
+
+              // Viền ô ảnh đỏ Santa + chỉ trắng
+              slots.forEach((s) => {
+                ctx.strokeStyle = "#C8102E";
+                ctx.lineWidth = 5 * u;
+                this.roundRectPath(ctx, s.x, s.y, s.w, s.h, slotRadius);
+                ctx.stroke();
+
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+                ctx.lineWidth = 1.6 * u;
+                ctx.setLineDash([8 * u, 6 * u]);
+                this.roundRectPath(ctx, s.x + 3 * u, s.y + 3 * u, s.w - 6 * u, s.h - 6 * u, Math.max(2 * u, slotRadius - 3 * u));
+                ctx.stroke();
+                ctx.setLineDash([]);
+              });
+              break;
+            }
+            /* === 10 KHUNG CŨ GIỮ NGUYÊN === */
             case "plain": {
               slots.forEach((s) => {
                 ctx.strokeStyle = softInk;
@@ -2359,7 +3428,6 @@
                 ctx.lineWidth = 4 * u;
                 ctx.strokeRect(s.x, s.y, s.w, s.h);
               });
-              // Viền khung ngoài Polaroid tinh tế
               ctx.strokeStyle = softInk;
               ctx.lineWidth = 4 * u;
               ctx.strokeRect(14 * u, 14 * u, width - 28 * u, height - 28 * u);
@@ -2371,7 +3439,6 @@
               ctx.fillRect(0, 0, railW, height);
               ctx.fillRect(width - railW, 0, railW, height);
 
-              // Đục lỗ cuộn phim 35mm dọc 2 bên
               const holeW = railW * 0.54;
               const holeH = holeW * 0.72;
               const stepY = holeH * 1.9;
@@ -2383,7 +3450,6 @@
                 ctx.fill();
               }
 
-              // Đánh số kiểu phim cạnh từng ô ảnh
               ctx.fillStyle = "#f4b942";
               ctx.font = `bold ${Math.round(18 * u)}px monospace`;
               slots.forEach((s, idx) => {
@@ -2424,7 +3490,6 @@
                 [30, height / u * 0.5, 18, "#bde0fe"], [width / u - 30, height / u * 0.5, 18, "#ffc8dd"]
               ];
               corners.forEach(([fx, fy, fr, col]) => {
-                // Lá xanh nhỏ
                 ctx.fillStyle = "#88c999";
                 ctx.beginPath();
                 ctx.ellipse((fx + 14) * u, (fy + 10) * u, 12 * u, 5 * u, 0.6, 0, Math.PI * 2);
@@ -2454,12 +3519,10 @@
               break;
             }
             case "retro": {
-              // Viền kép nổi kiểu Y2K + thanh chấm cửa sổ
               ctx.strokeStyle = ink;
               ctx.lineWidth = 6 * u;
               ctx.strokeRect(18 * u, 18 * u, width - 36 * u, height - 36 * u);
 
-              // Dải ô bàn cờ góc trên phải & dưới trái
               const sq = 16 * u;
               for (let r = 0; r < 2; r++) {
                 for (let c = 0; c < 6; c++) {
@@ -2470,7 +3533,6 @@
                   }
                 }
               }
-              // 3 nút cửa sổ retro góc trên trái
               ["#ff5e7e", "#fbbf24", "#34d399"].forEach((col, i) => {
                 ctx.fillStyle = col;
                 ctx.beginPath();
@@ -2487,14 +3549,11 @@
               break;
             }
             case "minimal": {
-              // Đường mảnh tinh tế + góc ngắm máy ảnh
               ctx.strokeStyle = softInk;
               ctx.lineWidth = 2 * u;
               ctx.strokeRect(24 * u, 24 * u, width - 48 * u, height - 48 * u);
-              const L = 22 * u;
               ctx.strokeStyle = ink;
               ctx.lineWidth = 3 * u;
-              // 4 góc
               [[24, 24, 1, 1], [width / u - 24, 24, -1, 1], [24, height / u - 24, 1, -1], [width / u - 24, height / u - 24, -1, -1]].forEach(([cx, cy, dx, dy]) => {
                 ctx.beginPath();
                 ctx.moveTo(cx * u, (cy + dy * 22) * u);
@@ -2508,7 +3567,6 @@
               const tapes = ["#ffb3c6", "#bde0fe", "#fde68a", "#c7f9cc"];
               slots.forEach((s, idx) => {
                 const col = tapes[idx % tapes.length];
-                // Miếng băng keo góc trên trái & trên phải của từng ảnh
                 [[s.x + 26 * u, s.y + 4 * u, -0.45], [s.x + s.w - 26 * u, s.y + 4 * u, 0.45]].forEach(([tx, ty, rot]) => {
                   ctx.save();
                   ctx.translate(tx, ty);
@@ -2522,7 +3580,6 @@
               break;
             }
             case "cloud": {
-              // Cầu vồng góc trên phải + mây bồng bềnh
               const rx = width - 40 * u;
               const ry = 40 * u;
               ["#ff8fa3", "#ffd166", "#80ed99", "#90e0ef"].forEach((col, i) => {
@@ -2994,7 +4051,7 @@
               FilterEngine.applyPixelFallback(ctx, s.x, s.y, s.w, s.h, cfg);
             }
 
-            // Phủ lớp màu nhẹ cho bộ lọc Lạnh/Ấm/Vintage
+            // Phủ lớp màu nhẹ cho bộ lọc Noel ấm/Tuyết lạnh/Lạnh/Ấm/Vintage
             const tint = FilterEngine.getTintColor(cfg.filter);
             if (tint !== "transparent") {
               ctx.fillStyle = tint;
@@ -3030,9 +4087,9 @@
         // Chữ chú thích + ngày giờ (dùng chung cho ảnh tĩnh và lớp overlay của video ghép)
         drawFooterText(ctx, spec) {
           const cfg = state.config;
-          const darkBg = FilterEngine.isDarkColor(cfg.bgColor);
-          const textColor = darkBg ? "#FFF9F5" : "#2B2320";
-          const subTextColor = darkBg ? "rgba(255,249,245,0.75)" : "rgba(43,35,32,0.68)";
+          const darkBg = FilterEngine.isDarkFooterContext(cfg);
+          const textColor = darkBg ? "#FFF8F0" : "#3B2A26";
+          const subTextColor = darkBg ? "rgba(255,248,240,0.8)" : "rgba(59,42,38,0.72)";
           const fontFamily = CATALOG.fonts[cfg.font] || CATALOG.fonts.sans;
           const captionText = (cfg.caption || "").trim();
           const dateText = cfg.showDate ? this.formatCurrentDateTime() : "";
@@ -3041,7 +4098,7 @@
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             const centerX = spec.width / 2;
-            const midY = spec.footerY + spec.footerH * 0.48;
+            const midY = spec.footerY + spec.footerH * 0.45;
 
             if (captionText && dateText) {
               ctx.fillStyle = textColor;
@@ -3253,13 +4310,10 @@
         getExt(mimeType) {
           return mimeType && mimeType.includes("mp4") ? "mp4" : "webm";
         },
-        // Trả về { ready, stop(discard) }. Kết quả của stop(): { blob, url, mimeType, mirrored, durationMs }.
-        // durationMs đo thực tế vì WebM do MediaRecorder tạo ra thường không có metadata thời lượng (duration = Infinity).
         start(stream, mirrored, bitrate = 20000000) {
           if (!this.isSupported() || !stream) return null;
           const mimeType = this.pickMimeType();
 
-          // Thử lần lượt: đủ tùy chọn → chỉ bitrate → mặc định, để một tùy chọn bị từ chối không làm mất cả clip.
           const attempts = [];
           if (mimeType) attempts.push({ mimeType, videoBitsPerSecond: bitrate });
           attempts.push({ videoBitsPerSecond: bitrate });
@@ -3337,12 +4391,6 @@
         }
       };
 
-      /* -----------------------------------------------------------------------
-         MotionStage: dựng sẵn mọi thứ đứng yên (nền, che bo góc, màu phủ, khung trang trí,
-         khung PNG, chữ chú thích) vào một lớp "overlay" MỘT LẦN. Mỗi frame chỉ vẽ lại đúng
-         ô video có hình mới: tô nền ô → vẽ video (cover + lật gương + bộ lọc) → dán lại
-         lát overlay của chính ô đó. Kết quả giống hệt Composer.drawFrameToCanvas(isMotion).
-         ----------------------------------------------------------------------- */
       const MotionStage = {
         addRoundRect(ctx, x, y, w, h, r) {
           const rad = Math.min(r, w / 2, h / 2);
@@ -3364,7 +4412,6 @@
           );
           const slotRadius = cfg.frame === "polaroid" || cfg.frame === "retro" || cfg.frame === "film" ? 4 : 14;
           const cssFilter = FilterEngine.getCssFilter(cfg);
-          // Bộ lọc "không đổi gì" thì bỏ hẳn ctx.filter: tránh ép trình duyệt chạy đường lọc chậm cho mỗi ô, mỗi frame.
           const useFilter = FilterEngine.checkCtxFilterSupport() && cssFilter !== "brightness(1.00) contrast(1.00)";
           const tint = FilterEngine.getTintColor(cfg.filter);
           const hasSlotPng = Boolean(state.customPngImg && cfg.customPngMode === "slot");
@@ -3379,7 +4426,6 @@
             const item = items[i];
             if (!item || !item.source) return;
             if (!customFullFrame) {
-              // Che 4 góc ô bằng màu nền: tương đương clip bo góc nhưng không phải clip mỗi frame.
               o.fillStyle = bg;
               o.beginPath();
               o.rect(s.x - 1, s.y - 1, s.w + 2, s.h + 2);
@@ -3408,7 +4454,6 @@
           }
           Composer.drawFooterText(o, spec);
 
-          // ---- Vùng cần cập nhật của từng ô (số nguyên, để chép điểm ảnh 1:1) ----
           const margin = customFullFrame ? 0 : 1;
           const dirty = spec.slots.map((s) => {
             const x0 = Math.max(0, Math.floor(s.x) - margin);
@@ -3417,7 +4462,6 @@
             const y1 = Math.min(H, Math.ceil(s.y + s.h) + margin);
             return { x: x0, y: y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) };
           });
-          // Nếu các ô chồng lấn nhau (khung PNG tự tạo) thì cập nhật từng ô sẽ sai thứ tự lớp → vẽ lại toàn bộ.
           let fullRedraw = false;
           for (let a = 0; a < dirty.length && !fullRedraw; a++) {
             for (let b = a + 1; b < dirty.length; b++) {
@@ -3462,8 +4506,6 @@
                 }
               }
               if (useFilter) {
-                // Bộ lọc canvas xử lý theo vùng clip hiện tại: nếu không giới hạn, mỗi ô sẽ lọc cả canvas.
-                // Clip chữ nhật (không khử răng cưa) giữ vùng lọc đúng bằng ô ảnh.
                 ctx.save();
                 ctx.beginPath();
                 ctx.rect(s.x, s.y, s.w, s.h);
@@ -3479,7 +4521,6 @@
               }
               if (useFilter) ctx.restore();
             },
-            // Dựng khung đầu tiên đầy đủ (nền + mọi ô + overlay)
             renderAll() {
               ctx.setTransform(1, 0, 0, 1, 0, 0);
               ctx.filter = "none";
@@ -3488,7 +4529,6 @@
               for (let i = 0; i < spec.slots.length; i++) this.paintSource(i);
               ctx.drawImage(overlay, 0, 0);
             },
-            // Chỉ cập nhật đúng ô video có hình mới
             drawSlot(i) {
               if (fullRedraw) {
                 this.renderAll();
@@ -3525,7 +4565,6 @@
             pool = document.createElement("div");
             pool.id = "motionVideoPool";
             pool.setAttribute("aria-hidden", "true");
-            // Nằm trong khung nhìn (không phải display:none / chưa gắn DOM) để trình duyệt vẫn giải mã & hiển thị đủ khung hình.
             pool.style.cssText =
               "position:fixed;right:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:0.01;pointer-events:none;z-index:-1;";
             document.body.appendChild(pool);
@@ -3558,7 +4597,6 @@
           this.releaseVideos(state.motionVideoEls);
           state.motionVideoEls = [];
         },
-        // Canvas luôn có kích thước chẵn (bộ mã hóa H.264 yêu cầu), tọa độ ô làm tròn về số nguyên cho cạnh sắc nét.
         buildScaledSpec(spec, scale) {
           const even = (n) => Math.max(2, Math.round(n / 2) * 2);
           return {
@@ -3599,7 +4637,6 @@
             spec.slots.map(async (_, i) => {
               const clip = state.shotVideos[i];
               if (!clip || !clip.url) {
-                // Ô không có clip → dùng ảnh tĩnh (chỉ giải mã ảnh cho những ô thật sự cần)
                 const img = state.photos[i] ? await Composer.loadImage(state.photos[i]) : null;
                 return { source: img, mirror: false, isVideo: false };
               }
@@ -3620,7 +4657,6 @@
           );
           return { items, videoEls };
         },
-        // Theo dõi video nào vừa có khung hình mới (requestVideoFrameCallback); trình duyệt cũ thì so sánh currentTime.
         watchVideos(items) {
           const flags = new Array(items.length).fill(false);
           const lastT = new Array(items.length).fill(-1);
@@ -3651,7 +4687,6 @@
             }
           });
           return {
-            // Trả về danh sách ô cần vẽ lại ở lượt này (và xóa cờ)
             collect() {
               const out = [];
               for (let i = 0; i < flags.length; i++) {
@@ -3683,7 +4718,6 @@
           const cfg = state.config;
           const spec = Composer.getLayoutSpec(cfg.layout, cfg);
 
-          // Thu nhỏ tỷ lệ nhẹ nếu dải ảnh quá cao để xem trực tiếp mượt
           const scale = spec.height > 2000 ? 0.55 : 0.72;
           const scaledSpec = this.buildScaledSpec(spec, scale);
           canvas.width = scaledSpec.width;
@@ -3691,7 +4725,6 @@
 
           const { items, videoEls } = await this.prepareMediaItems(scaledSpec);
           if (token !== this.previewToken) {
-            // Người dùng đã rời chế độ video trong lúc đang nạp clip
             this.releaseVideos(videoEls);
             return;
           }
@@ -3722,9 +4755,8 @@
           const btn = document.getElementById("downloadMotionVideoBtn");
           const oldText = btn.textContent;
           btn.disabled = true;
-          btn.textContent = "⏳ Đang ghép video...";
+          btn.textContent = "⏳ Đang gói video Noel...";
 
-          // Dừng mọi thứ khác đang giải mã video để dồn toàn bộ CPU/GPU cho việc ghép
           const resumePreview = state.currentStep === 3 && state.resultMode === "video";
           this.stopPreview();
           const clipPlayer = document.getElementById("clipPlayerVideo");
@@ -3752,7 +4784,6 @@
             const items = prepared.items;
             videoEls = prepared.videoEls;
 
-            // Thời lượng: ưu tiên metadata của file; WebM không có thì dùng thời lượng đã đo lúc quay (tối đa 4.5s)
             let maxDur = 2.8;
             const clipDurations = items.map((it) => {
               if (!it || !it.isVideo) return 0;
@@ -3763,7 +4794,6 @@
             clipDurations.forEach((d) => {
               if (d > 0.5) maxDur = Math.max(maxDur, Math.min(d, 4.5));
             });
-            // Clip ngắn hơn đáng kể thì lặp lại; clip gần bằng thì giữ khung cuối (tránh "giật về đầu" ở cuối video)
             items.forEach((it, i) => {
               if (it && it.isVideo) it.source.loop = clipDurations[i] < maxDur - 0.3;
             });
@@ -3771,7 +4801,6 @@
             const stage = MotionStage.create(canvas, scaledSpec, items);
             stage.renderAll();
 
-            // captureStream(0) + requestFrame(): mỗi khung vẽ xong được đẩy đúng 1 lần, không bị lấy mẫu trùng/sót
             stream = canvas.captureStream(0);
             let track = stream.getVideoTracks()[0];
             const manualFrames = Boolean(track && typeof track.requestFrame === "function");
@@ -3788,7 +4817,6 @@
             if (!rec) {
               UI.showToast("Không thể khởi tạo bộ ghi video trên trình duyệt này.");
             } else {
-              // Đợi bộ ghi sẵn sàng rồi mới phát video → khung đầu tiên là khung thật, không bị đen/cũ
               await Promise.race([rec.ready, CaptureController.sleep(1500)]);
               pushFrame();
               await Promise.all(videoEls.map((v) => (v ? v.play().catch(() => {}) : null)));
@@ -3804,7 +4832,6 @@
                   clearTimeout(safetyTimer);
                   resolve();
                 };
-                // Nếu tab bị ẩn khiến requestAnimationFrame ngừng chạy thì vẫn kết thúc được
                 safetyTimer = setTimeout(finish, maxDur * 1000 + 8000);
                 const tick = (ts) => {
                   rafId = requestAnimationFrame(tick);
@@ -3812,10 +4839,9 @@
                     started = true;
                     nextAt = ts;
                   }
-                  // Đồng hồ cố định đúng 30fps (không phụ thuộc tần số quét màn hình 60/120/144Hz)
                   if (ts + 4 < nextAt) return;
                   nextAt += FRAME_MS;
-                  if (nextAt < ts) nextAt = ts + FRAME_MS; // trễ quá nhiều thì bỏ qua, không dồn khung
+                  if (nextAt < ts) nextAt = ts + FRAME_MS;
                   stage.drawSlots(watcher.collect());
                   pushFrame();
                   frames++;
@@ -3840,7 +4866,6 @@
             this.exporting = false;
           }
 
-          // Khôi phục những gì đã tạm dừng
           if (clipWasPlaying && clipPlayer) clipPlayer.play().catch(() => {});
           if (resumePreview && state.currentStep === 3 && state.resultMode === "video") {
             this.startPreview();
@@ -3856,7 +4881,7 @@
             a.click();
             a.remove();
             setTimeout(() => URL.revokeObjectURL(result.url), 30000);
-            UI.showToast(`Đã tải Video ghép (.${ext.toUpperCase()})!`);
+            UI.showToast(`Đã tải Video ghép (.${ext.toUpperCase()})! 🎬`);
           } else {
             UI.showToast("Xuất video chưa thành công, hãy thử lại hoặc tải từng clip!");
           }
@@ -3875,6 +4900,7 @@
           flash.classList.remove("firing");
           void flash.offsetWidth;
           flash.classList.add("firing");
+          UI.triggerNoelSparkles(8, 1200);
         },
         // Đếm ngược & quay video trước khi chụp một tấm (dùng chung cho chụp mới và chụp lại từng tấm)
         async captureOneSlot(slotIdx, label) {
@@ -3899,7 +4925,6 @@
               return false;
             }
 
-            // Reset animation để số nảy mượt mỗi giây
             numEl.style.animation = "none";
             void numEl.offsetWidth;
             numEl.style.animation = "";
@@ -3944,13 +4969,11 @@
           UI.updateCaptureControlsState();
 
           if (singleSlotIndex !== null) {
-            // Chụp lại riêng 1 tấm (kèm quay lại clip trước khi chụp tấm đó)
             state.activeTargetSlot = singleSlotIndex;
             UI.renderSlotsPanel();
             UI.renderWysiwygPreviews();
-            await this.captureOneSlot(singleSlotIndex, `Chụp lại tấm ${singleSlotIndex + 1}/${total}`);
+            await this.captureOneSlot(singleSlotIndex, `Chụp lại tấm ${singleSlotIndex + 1}/${total} — Cười tươi nào! 🎅`);
           } else {
-            // Chụp liên tiếp đủ số ảnh của bố cục
             state.photos = new Array(total).fill(null);
             clearShotVideos();
             state.shotVideos = new Array(total).fill(null);
@@ -3963,19 +4986,18 @@
               UI.renderWysiwygPreviews();
 
               if (i > 0) {
-                // Khoảng nghỉ giữa các tấm
                 const restOverlay = document.getElementById("countdownOverlay");
                 const numEl = document.getElementById("countdownNumber");
                 const subEl = document.getElementById("countdownSub");
                 restOverlay.classList.remove("hidden");
-                numEl.textContent = "✨";
-                subEl.textContent = `Chuẩn bị ảnh ${i + 1}/${total}...`;
+                numEl.textContent = "🎄";
+                subEl.textContent = `Chuẩn bị ảnh ${i + 1}/${total} · Tạo dáng Noel nhé!`;
                 await this.sleep(state.config.interval * 1000);
                 restOverlay.classList.add("hidden");
                 if (state.cancelRequested) break;
               }
 
-              const ok = await this.captureOneSlot(i, `Ảnh ${i + 1}/${total} — Tạo dáng nhé!`);
+              const ok = await this.captureOneSlot(i, `Ảnh ${i + 1}/${total} — Cười thật tươi nào, Ông già Noel đang nhìn! 🎅`);
               if (!ok) break;
               UI.renderSlotsPanel();
             }
@@ -3990,20 +5012,19 @@
           UI.renderWysiwygPreviews();
           UI.updateCaptureControlsState();
 
-          // Kiểm tra nếu đã chụp đủ tất cả các tấm
           const allFilled = state.photos.length === total && state.photos.every(Boolean);
           if (allFilled) {
             UI.showToast(
               singleSlotIndex !== null
-                ? `Đã cập nhật tấm ${singleSlotIndex + 1}! Nhấn Xem kết quả hoặc chụp lại thêm.`
-                : "Đã chụp xong! Hãy kiểm tra các tấm hoặc nhấn Xem & Lưu kết quả."
+                ? `Đã cập nhật tấm ${singleSlotIndex + 1}! Nhấn Xem kết quả hoặc chụp lại thêm 🎄`
+                : "Đã chụp xong! Món quà Giáng Sinh của bạn đã sẵn sàng 🎁"
             );
           }
         },
         cancel() {
           if (!state.isCapturing) return;
           state.cancelRequested = true;
-          UI.showToast("Đã dừng lượt chụp");
+          UI.showToast("Đã dừng lượt chụp ❄️");
         }
       };
 
@@ -4012,13 +5033,41 @@
          ======================================================================= */
       const UI = {
         toastTimer: null,
+        sparkleTimer: null,
         applyTheme() {
           const isDark = state.config.theme === "dark";
           document.body.dataset.theme = isDark ? "dark" : "light";
           const button = document.getElementById("themeToggleBtn");
-          button.textContent = isDark ? "☀️ Sáng" : "🌙 Tối";
+          button.textContent = isDark ? "❄️ Sáng" : "🌙 Tối";
           button.setAttribute("aria-label", isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối");
           button.setAttribute("aria-pressed", String(isDark));
+        },
+        /* === NOEL: Hiệu ứng pháo giấy / tuyết lấp lánh nhẹ một lần (tự tắt sau ~3s) === */
+        triggerNoelSparkles(count = 24, durationMs = 2800) {
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          const layer = document.getElementById("noelSparkleLayer");
+          if (!layer) return;
+          clearTimeout(this.sparkleTimer);
+          layer.innerHTML = "";
+          layer.classList.remove("hidden");
+          const icons = ["❄️", "✨", "🎄", "⭐", "🎁", "🔴", "🟢"];
+          for (let i = 0; i < count; i++) {
+            const p = document.createElement("span");
+            p.className = "noel-sparkle-particle";
+            p.textContent = icons[i % icons.length];
+            p.style.left = `${8 + Math.random() * 84}%`;
+            p.style.top = `${6 + Math.random() * 28}%`;
+            p.style.fontSize = `${14 + Math.round(Math.random() * 14)}px`;
+            p.style.setProperty("--tx", `${Math.round((Math.random() - 0.5) * 180)}px`);
+            p.style.setProperty("--ty", `${Math.round(110 + Math.random() * 220)}px`);
+            p.style.setProperty("--rot", `${Math.round((Math.random() - 0.5) * 320)}deg`);
+            p.style.setProperty("--dur", `${(1.6 + Math.random() * 1.1).toFixed(2)}s`);
+            layer.appendChild(p);
+          }
+          this.sparkleTimer = setTimeout(() => {
+            layer.innerHTML = "";
+            layer.classList.add("hidden");
+          }, durationMs);
         },
         showToast(msg) {
           const el = document.getElementById("toastBanner");
@@ -4037,11 +5086,11 @@
         renderLayoutCards() {
           const grid = document.getElementById("layoutGrid");
           const svgs = {
-            single: '<rect x="10" y="8" width="44" height="34" rx="4" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="2"/>',
-            strip4: '<rect x="21" y="4" width="22" height="9" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="21" y="15" width="22" height="9" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="21" y="26" width="22" height="9" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="21" y="37" width="22" height="9" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/>',
-            grid2x2: '<rect x="11" y="7" width="19" height="16" rx="3" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.8"/><rect x="34" y="7" width="19" height="16" rx="3" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.8"/><rect x="11" y="27" width="19" height="16" rx="3" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.8"/><rect x="34" y="27" width="19" height="16" rx="3" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.8"/>',
-            grid2x3: '<rect x="13" y="4" width="17" height="12" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="34" y="4" width="17" height="12" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="13" y="19" width="17" height="12" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="34" y="19" width="17" height="12" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="13" y="34" width="17" height="12" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/><rect x="34" y="34" width="17" height="12" rx="2" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.6"/>',
-            row2: '<rect x="6" y="13" width="24" height="24" rx="3" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.8"/><rect x="34" y="13" width="24" height="24" rx="3" fill="#ffd6e0" stroke="#ff5e7e" stroke-width="1.8"/>'
+            single: '<rect x="10" y="8" width="44" height="34" rx="4" fill="#FCE8EC" stroke="#C8102E" stroke-width="2"/>',
+            strip4: '<rect x="21" y="4" width="22" height="9" rx="2" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.6"/><rect x="21" y="15" width="22" height="9" rx="2" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.6"/><rect x="21" y="26" width="22" height="9" rx="2" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.6"/><rect x="21" y="37" width="22" height="9" rx="2" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.6"/>',
+            grid2x2: '<rect x="11" y="7" width="19" height="16" rx="3" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.8"/><rect x="34" y="7" width="19" height="16" rx="3" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.8"/><rect x="11" y="27" width="19" height="16" rx="3" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.8"/><rect x="34" y="27" width="19" height="16" rx="3" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.8"/>',
+            grid2x3: '<rect x="13" y="4" width="17" height="12" rx="2" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.6"/><rect x="34" y="4" width="17" height="12" rx="2" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.6"/><rect x="13" y="19" width="17" height="12" rx="2" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.6"/><rect x="34" y="19" width="17" height="12" rx="2" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.6"/><rect x="13" y="34" width="17" height="12" rx="2" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.6"/><rect x="34" y="34" width="17" height="12" rx="2" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.6"/>',
+            row2: '<rect x="6" y="13" width="24" height="24" rx="3" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.8"/><rect x="34" y="13" width="24" height="24" rx="3" fill="#FCE8EC" stroke="#C8102E" stroke-width="1.8"/>'
           };
           grid.innerHTML = CATALOG.layouts.map((l) => `
             <button type="button" class="option-card ${state.config.layout === l.id ? "selected" : ""}" data-layout="${l.id}">
@@ -4056,7 +5105,7 @@
               const nextLayout = btn.dataset.layout;
               if (state.config.layout !== nextLayout) {
                 state.config.layout = nextLayout;
-                state.photos = []; // Xóa ảnh cũ nếu đổi số lượng ảnh của bố cục
+                state.photos = [];
                 clearShotVideos();
                 this.onConfigChanged();
                 this.renderLayoutCards();
@@ -4081,9 +5130,9 @@
             const fid = c.dataset.miniFrame;
             const slot = { x: 20, y: 14, w: 96, h: 66 };
             ctx.clearRect(0, 0, c.width, c.height);
-            ctx.fillStyle = "#fff9f2";
+            ctx.fillStyle = "#FFF8F0";
             ctx.fillRect(0, 0, c.width, c.height);
-            ctx.fillStyle = "#ffe0e9";
+            ctx.fillStyle = "#FCE8EC";
             ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
             ctx.save();
             ctx.scale(0.16, 0.16);
@@ -4093,7 +5142,7 @@
               c.width / 0.16,
               c.height / 0.16,
               [{ x: slot.x / 0.16, y: slot.y / 0.16, w: slot.w / 0.16, h: slot.h / 0.16 }],
-              "#fff9f2"
+              "#FFF8F0"
             );
             ctx.restore();
           });
@@ -4177,13 +5226,12 @@
             b.classList.toggle("selected", Number(b.dataset.sec) === Number(cfg.interval));
           });
         },
-        // Cập nhật xem trước WYSIWYG ở cả Bước 1 & Bước 2 (không gây nhấp nháy video)
         lastSetupSlotKey: "",
         renderWysiwygPreviews() {
           const cfg = state.config;
           const layout = this.getLayoutObj();
-          const darkBg = FilterEngine.isDarkColor(cfg.bgColor);
-          const textColor = darkBg ? "#FFF9F5" : "#2B2320";
+          const darkBg = FilterEngine.isDarkFooterContext(cfg);
+          const textColor = darkBg ? "#FFF8F0" : "#3B2A26";
           const fontFam = CATALOG.fonts[cfg.font] || CATALOG.fonts.sans;
           const cssFilter = FilterEngine.getCssFilter(cfg);
           const tintCol = FilterEngine.getTintColor(cfg.filter);
@@ -4258,7 +5306,6 @@
             this.syncPreviewVideos();
           }
 
-          // Cập nhật filter, mirror, tint & grain trực tiếp mà không dựng lại thẻ <video>
           const setupVid = document.getElementById("setupPreviewVideo");
           if (setupVid) {
             setupVid.style.filter = cssFilter;
@@ -4295,7 +5342,6 @@
             setupFooter.style.bottom = "";
           }
 
-          // Khung PNG trên preview Bước 1 (khi ở chế độ phủ toàn bộ dải ảnh)
           const setupPng = document.getElementById("setupCustomPng");
           if (state.customPngDataUrl && cfg.customPngMode === "full") {
             setupPng.src = state.customPngDataUrl;
@@ -4304,7 +5350,6 @@
             setupPng.classList.add("hidden");
           }
 
-          // Vẽ vector trang trí khung lên canvas overlay ở Bước 1 (sau layout DOM)
           requestAnimationFrame(() => {
             const rect = box.getBoundingClientRect();
             const dCanvas = document.getElementById("setupDecoCanvas");
@@ -4457,7 +5502,6 @@
           }
         },
         renderSlotsPanel() {
-          const layout = this.getLayoutObj();
           const total = this.getPhotoCount();
           const filledCount = state.photos.filter(Boolean).length;
           document.getElementById("retakeAllBtn").classList.toggle("hidden", filledCount === 0);
@@ -4473,13 +5517,13 @@
             const isTarget = state.activeTargetSlot === i;
             return `
               <div class="captured-slot-card ${src ? "filled" : ""} ${isTarget ? "active-target" : ""}">
-                <span class="slot-badge">#${i + 1}</span>
+                <span class="slot-badge">🎁 #${i + 1}</span>
                 ${hasClip ? `<span class="slot-video-badge" title="Có video quay trước khi chụp">🎬</span>` : ""}
                 ${
                   src
                     ? `<img src="${src}" style="filter:${FilterEngine.getCssFilter(state.config)};" alt="Ảnh ${i + 1}" />
                        <button type="button" class="slot-retake-btn" data-retake-slot="${i}" ${state.isCapturing ? "disabled" : ""}>Chụp lại</button>`
-                    : `<span style="font-size:1.3rem;">🖼️</span><span style="font-size:0.75rem;color:var(--text-sub);font-weight:700;">Chưa chụp</span>`
+                    : `<span style="font-size:1.3rem;">🎄</span><span style="font-size:0.75rem;color:var(--text-sub);font-weight:700;">Chưa chụp</span>`
                 }
               </div>
             `;
@@ -4532,7 +5576,7 @@
           if (step !== 2 && state.cameraTorchOn) await CameraManager.setTorch(false);
           const allReady = state.photos.length === this.getPhotoCount() && state.photos.every(Boolean);
           if (step === 3 && !allReady) {
-            this.showToast("Vui lòng chụp đủ số ảnh trước khi xem kết quả!");
+            this.showToast("Vui lòng chụp đủ số ảnh trước khi mở quà nhé! 🎁");
             return;
           }
 
@@ -4561,6 +5605,8 @@
             }
           } else if (step === 3) {
             await this.renderResultScreen();
+            /* === NOEL: Pháo giấy / tuyết lấp lánh một lần khi vào bước 3 (~3 giây) === */
+            this.triggerNoelSparkles(26, 2900);
           }
         },
         async setResultMode(mode) {
@@ -4663,12 +5709,12 @@
           document.body.appendChild(a);
           a.click();
           a.remove();
-          UI.showToast(`Đã tải xuống ảnh ${ext.toUpperCase()}!`);
+          UI.showToast(`Đã tải xuống ảnh ${ext.toUpperCase()}! 🎁`);
         },
         async share() {
           if (!state.finalCanvas) return;
           if (!navigator.share) {
-            UI.showToast("Trình duyệt không hỗ trợ Web Share. Hãy nhấn Tải xuống!");
+            UI.showToast("Trình duyệt không hỗ trợ Web Share. Hãy nhấn Tải xuống nhé! 🎄");
             return;
           }
           try {
@@ -4679,8 +5725,8 @@
               return;
             }
             await navigator.share({
-              title: "Ảnh Photobooth của mình",
-              text: state.config.caption || "Chụp từ Photobooth của Dừa",
+              title: "Ảnh Photobooth Giáng Sinh của mình 🎄",
+              text: state.config.caption || "Chụp từ Photobooth của Dừa 🎅",
               files: [file]
             });
           } catch (err) {
@@ -4722,7 +5768,7 @@
             const ok = await CameraManager.init();
             if (ok) UI.renderWysiwygPreviews();
           } else {
-            UI.showToast("Camera đang hoạt động!");
+            UI.showToast("Camera đang hoạt động sẵn sàng! 🎄");
           }
         });
 
@@ -4771,7 +5817,7 @@
             UI.renderLayoutCards();
             UI.onConfigChanged();
             UI.renderSlotsPanel();
-            UI.showToast(`Đã căn khung theo ${prepared.slots.length} ô ảnh!`);
+            UI.showToast(`Đã căn khung theo ${prepared.slots.length} ô ảnh! 🎀`);
           } catch (err) {
             const message = err.message === "no-frame-windows"
               ? "Không tìm thấy ô ảnh trắng hoặc trong suốt trong khung này."
@@ -4938,7 +5984,7 @@
           document.body.appendChild(a);
           a.click();
           a.remove();
-          UI.showToast(`Đã tải Clip #${state.activeClipIndex + 1}!`);
+          UI.showToast(`Đã tải Clip #${state.activeClipIndex + 1}! 🎬`);
         });
         document.getElementById("shareBtn").addEventListener("click", () => ExportManager.share());
         document.getElementById("retakeFromResultBtn").addEventListener("click", async () => {
@@ -4953,7 +5999,7 @@
           clearShotVideos();
           UI.renderSlotsPanel();
           UI.goToStep(1);
-          UI.showToast("Sẵn sàng cho lượt chụp mới!");
+          UI.showToast("Sẵn sàng cho lượt chụp Giáng Sinh mới! 🎄");
         });
 
         // Phím tắt Space (Chụp) & R (Chụp lại)
@@ -5006,5 +6052,3 @@
   </script>
 </body>
 </html>
-
-
