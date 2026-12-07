@@ -2027,8 +2027,25 @@
       }
 
       .camera-more-menu {
-        left: auto;
-        right: 0;
+        position: fixed;
+        top: 50%;
+        left: max(12px, env(safe-area-inset-left));
+        right: max(12px, env(safe-area-inset-right));
+        width: auto;
+        max-width: none;
+        max-height: min(72vh, 460px);
+        max-height: min(72dvh, 460px);
+        overflow-x: hidden;
+        transform: translateY(-50%);
+        z-index: 1000;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+      }
+
+      .camera-more-menu .btn {
+        width: 100%;
+        min-height: 48px;
       }
 
       /* === NOEL: Tự giảm số lượng tuyết & đèn trên mobile === */
